@@ -1,13 +1,22 @@
 #include "raylib.h"
+#include "Constants.h"
+#include "Game.h"
 
 int main() {
-    InitWindow(800, 600, "Catch Game - Setup Test");
-    SetTargetFPS(60);
+    InitWindow(Constants::SCREEN_WIDTH, Constants::SCREEN_HEIGHT, Constants::WINDOW_TITLE);
+    SetTargetFPS(Constants::TARGET_FPS);
+
+    Game game;
 
     while (!WindowShouldClose()) {
+
+        game.Update();
+        game.HandleInput();
+
         BeginDrawing();
-        ClearBackground(DARKGRAY);
-        DrawText("Raylib is working!", 280, 280, 24, RAYWHITE);
+        ClearBackground(WHITE);
+            
+        game.Draw();
         EndDrawing();
     }
 
