@@ -15,3 +15,6 @@ Assets:
 	- https://craftpix.net/freebies/free-pixel-art-tiny-hero-sprites/ - The sprites in the game
 Libraries used: 
 	- https://www.raylib.com/ - Raylib 6.2
+	
+	TODO:
+		- Make sprite actuallly clamp to the screen + Idle animation
