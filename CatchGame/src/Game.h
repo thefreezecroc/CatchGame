@@ -12,5 +12,6 @@ public:
 
 private:
 	Player player;
-	
+	Texture2D background{};
+	void SetBackground(const char* filePath);
 };
