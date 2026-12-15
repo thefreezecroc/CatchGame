@@ -13,16 +13,16 @@ Game::~Game()
 
 void Game::Draw()
 {
-	player.Idle();
+	player.Draw();
 }
 
 void Game::Update()
 {
-
+	player.Update(GetFrameTime());
 }
 
 void Game::HandleInput()
-{
+{	
 	if (IsKeyDown(KEY_A) || IsKeyDown(KEY_LEFT))
 	{	
 		player.MoveLeft(GetFrameTime());

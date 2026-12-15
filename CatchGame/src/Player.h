@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Animation.h";
 #include "raylib.h"
 
 class Player
@@ -7,19 +8,22 @@ class Player
 public:
 	Player();
 	~Player();
-	void MoveLeft(double deltaTime);
-	void MoveRight(double deltaTime);
-	void Idle();
-	// Catch
+
+	void Update(float deltaTime);
+	void Draw() const;
+	void MoveLeft(float deltaTime);
+	void MoveRight(float deltaTime);
+	
 private:
-	Texture2D sprite;
+	void SetAnimation(Animation& newAnimation);
+
 	Vector2 position;
-	double speed;
-	enum SpriteSelected
-	{
-		PINK_MONSTER,
-		OWLET_MONSTER,
-		DUDE_MONSTER,
-	};
+	float speed = 350.0f;
+	float scale = 2.0f;
+	bool facingLeft = false;
+	bool isMoving = false;
+
+	Animation idleAnimation;
+	Animation* currentAnimation = nullptr;
 };
 

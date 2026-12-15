@@ -1,20 +1,47 @@
 #include "Player.h"
+#include <iostream>
+
 
 Player::Player()
-{	
-	speed = 350.0f;
-	sprite = LoadTexture("assets/sprites/pink_monster/Pink_Monster_Idle_4.png");
-	position.x = (float)(GetScreenWidth() - sprite.width) / 2 ;
-	position.y = (float)(GetScreenHeight() - sprite.height);
+{
+	idleAnimation.Load("assets/sprites/pink_monster/Pink_Monster_Idle_4.png", 4, 0.15f);
+	currentAnimation = &idleAnimation;
+
+	float scaledWidth = currentAnimation->GetFrameWidth() * scale;
+	float scaledHeigth = currentAnimation->GetFrameHeight() * scale;
+
+	position.x = (static_cast<float>(GetScreenWidth()) - scaledWidth) / 2.0f;
+	position.y = static_cast<float>(GetScreenHeight() - scaledHeigth);
 }
 
 Player::~Player()
 {
-	UnloadTexture(sprite);
+	idleAnimation.Unload();
 }
 
-void Player::MoveLeft(double deltaTime)
+void Player::Update(float deltaTime) {
+
+	// This is where animation switching will go, for different characters
+
+	if (currentAnimation != nullptr)
+	{
+		currentAnimation->Update(deltaTime);
+	}
+
+	isMoving = false;
+}
+
+void Player::Draw() const {
+	if (currentAnimation != nullptr) {
+		currentAnimation->Draw(position, scale, facingLeft);
+	}
+}
+
+void Player::MoveLeft(float deltaTime)
 {
+	facingLeft = true;
+	isMoving = true;
+
 	position.x -= speed * deltaTime;
 	if (position.x < 0.0f)
 	{
@@ -22,40 +49,28 @@ void Player::MoveLeft(double deltaTime)
 	}
 }
 
-void Player::MoveRight(double deltaTime)
+void Player::MoveRight(float deltaTime)
 {	
+	facingLeft = false;
+	isMoving = true;
+
+	float scaledWidth = currentAnimation->GetFrameWidth() * scale;
+	float maxRight = static_cast<float>(GetScreenWidth()) - scaledWidth;
+
 	position.x += speed * deltaTime;
-	if (position.x > GetScreenWidth() - sprite.width)
+	if (position.x > maxRight)
 	{
-		position.x = GetScreenWidth() - sprite.width;
+		position.x = maxRight;
 	}
 }
 
-void Player::Idle()
+void Player::SetAnimation(Animation& newAnimation)
 {
-	int animationFrames = 4;
-	int animationWidth = sprite.width;
-	int animationHeight = sprite.height;
-	int spriteScale = 4;
-	Rectangle animationSourceRectangle = {
-		0.0f,
-		0.0f,
-		sprite.width / animationFrames,
-		sprite.height
-	};
-	Rectangle animationDestRectangle{
-		position.x,
-		position.y,
-		sprite.width * spriteScale / animationFrames,
-		sprite.height * spriteScale
-	};
-	
-	// DrawTexturePro(sprite, animationSourceRectangle, animationDestRectangle, { 0.0f, 0.0f }, 0, WHITE);
-	DrawTextureRec(sprite, animationSourceRectangle, position, WHITE);
-
-	/*DrawRectangleLinesEx(
-		Rectangle{ position.x, position.y, static_cast<float>(sprite.width), static_cast<float>(sprite.height) },
-		1.0f,
-		RED
-	); */
+	if (currentAnimation != &newAnimation)
+	{
+		currentAnimation = &newAnimation;
+		currentAnimation->Reset();
+	}
 }
+
+
