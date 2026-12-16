@@ -5,6 +5,7 @@
 Player::Player()
 {
 	idleAnimation.Load("assets/sprites/pink_monster/Pink_Monster_Idle_4.png", 4, 0.15f);
+	walkingAnimation.Load("assets/sprites/pink_monster/Pink_Monster_Walk_6.png", 6, 0.15f);
 	currentAnimation = &idleAnimation;
 
 	float scaledWidth = currentAnimation->GetFrameWidth() * scale;
@@ -17,17 +18,25 @@ Player::Player()
 Player::~Player()
 {
 	idleAnimation.Unload();
+	walkingAnimation.Unload();
 }
 
 void Player::Update(float deltaTime) {
 
-	// This is where animation switching will go, for different characters
-
 	if (currentAnimation != nullptr)
 	{
+		if (isMoving)
+		{
+			currentAnimation = &walkingAnimation;
+		}
+		if (!isMoving)
+		{
+			currentAnimation = &idleAnimation;
+		}
+
 		currentAnimation->Update(deltaTime);
 	}
-
+	std::cout << isMoving << "\n";
 	isMoving = false;
 }
 

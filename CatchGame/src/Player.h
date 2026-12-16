@@ -24,6 +24,7 @@ private:
 	bool isMoving = false;
 
 	Animation idleAnimation;
+	Animation walkingAnimation;
 	Animation* currentAnimation = nullptr;
 };
 
