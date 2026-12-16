@@ -16,5 +16,10 @@ Assets:
 Libraries used: 
 	- https://www.raylib.com/ - Raylib 6.2
 	
-	TODO:
-		- Make sprite actuallly clamp to the screen + Idle animation
+TODO:
+	- Make sprite actuallly clamp to the screen - it is kinda done, but there is still padding around the sprite for some reason 
+	- Idle animation ✅
+	- Background loading ✅
+	- Walking and running animations
+	- Falling objects
+	- Menu system
