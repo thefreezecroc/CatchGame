@@ -13,6 +13,8 @@ public:
 	void Draw() const;
 	void MoveLeft(float deltaTime);
 	void MoveRight(float deltaTime);
+
+	Rectangle GetHitbox() const;
 	
 private:
 	void SetAnimation(Animation& newAnimation);

@@ -1,5 +1,4 @@
 #include "Player.h"
-#include <iostream>
 
 
 Player::Player()
@@ -36,7 +35,6 @@ void Player::Update(float deltaTime) {
 
 		currentAnimation->Update(deltaTime);
 	}
-	std::cout << isMoving << "\n";
 	isMoving = false;
 }
 
@@ -82,4 +80,26 @@ void Player::SetAnimation(Animation& newAnimation)
 	}
 }
 
+Rectangle Player::GetHitbox() const {
+	if (currentAnimation == nullptr)
+	{
+		return Rectangle{
+			position.x,
+			position.y,
+			0.0f,
+			0.0f
+		};
+	}
+
+	float drawWidth = currentAnimation->GetFrameWidth() * scale;
+	float drawHeight = currentAnimation->GetFrameHeight() * scale;
+	float horizontalPadding = 6.0f * scale;
+
+	return Rectangle{
+		position.x + horizontalPadding,
+		position.y,
+		drawWidth - (horizontalPadding * 2.0f),
+		drawHeight
+	};
+}
 

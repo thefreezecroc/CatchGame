@@ -3,15 +3,21 @@
 
 Game::Game()
 {
+	fruitsTexture = LoadTexture("assets/fallingItems/fruits.png");
 	SetBackground("assets/backgrounds/Sunny_Forest.png");
 }
 
 Game::~Game()
-{
+{	
 	if (background.id != 0)
 	{
 		UnloadTexture(background);
 		background.id = 0;
+	}
+	if (fruitsTexture.id != 0)
+	{
+		UnloadTexture(fruitsTexture);
+		fruitsTexture.id = 0;
 	}
 }
 
@@ -67,6 +73,21 @@ void Game::HandleInput()
 	{
 		player.MoveRight(GetFrameTime());
 	}
+}
+
+void Game::SpawnItem()
+{
+	if (fruitsTexture.id == 0)
+	{
+		return;
+	}
+
+	float cellWidth = static_cast<float>(fruitsTexture.width / sheetColumns);
+	float cellHeight = static_cast<float>(fruitsTexture.height / sheetRows);
+
+	int row = 0;
+	int column = 0;
+
 }
 
 
