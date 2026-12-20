@@ -8,7 +8,6 @@ Ideas:
 	- Sometimes there can be items with higher scores, with golden textures
 	- Menu
 	- The game gets increasingly harder with time
-	- Maybe falling objects don't come out of the air?
 	
 Assets:
 	- https://zrghr.itch.io/froots-and-veggies-culinary-pixels - The fruits in the game
