@@ -17,8 +17,6 @@ public:
 
 	Rectangle GetHitbox() const;
 
-	float stamina = 1000.0f;
-	bool isSprinting = false;
 private:
 	void SetAnimation(Animation& newAnimation);
 
@@ -27,7 +25,8 @@ private:
 	float scale = 2.0f;
 	bool facingLeft = false;
 	bool isMoving = false;
-	
+	float stamina = 1000.0f;
+	bool isSprinting = false;
 	
 	float sprintSpeed = 400.0f;
 
