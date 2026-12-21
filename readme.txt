@@ -20,7 +20,7 @@ TODO:
 	- Idle animation ✅
 	- Background loading ✅
 	- Walking animation ✅
-	- Running animation with a threshold (stamina) working with shift key 
+	- Running animation with a threshold (stamina) working with shift key ✅
 	- Falling objects
 	- Menu system
 	- Character switching
