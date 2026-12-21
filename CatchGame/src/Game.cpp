@@ -73,6 +73,10 @@ void Game::HandleInput()
 	{
 		player.MoveRight(GetFrameTime());
 	}
+	if (IsKeyDown(KEY_RIGHT_SHIFT) || IsKeyDown(KEY_LEFT_SHIFT))
+	{
+		player.Sprint(GetFrameTime());
+	} 
 }
 
 void Game::SpawnItem()

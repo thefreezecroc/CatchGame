@@ -1,10 +1,11 @@
 #include "Player.h"
-
+#include <iostream>
 
 Player::Player()
 {
 	idleAnimation.Load("assets/sprites/pink_monster/Pink_Monster_Idle_4.png", 4, 0.15f);
 	walkingAnimation.Load("assets/sprites/pink_monster/Pink_Monster_Walk_6.png", 6, 0.15f);
+	runningAnimation.Load("assets/sprites/pink_monster/Pink_Monster_Run_6.png", 6, 0.15f);
 	currentAnimation = &idleAnimation;
 
 	float scaledWidth = currentAnimation->GetFrameWidth() * scale;
@@ -18,6 +19,7 @@ Player::~Player()
 {
 	idleAnimation.Unload();
 	walkingAnimation.Unload();
+	runningAnimation.Unload();
 }
 
 void Player::Update(float deltaTime) {
@@ -32,10 +34,17 @@ void Player::Update(float deltaTime) {
 		{
 			currentAnimation = &idleAnimation;
 		}
+		if (isMoving && isSprinting)
+		{
+			currentAnimation = &runningAnimation;
+		}
 
 		currentAnimation->Update(deltaTime);
 	}
+	isSprinting = false;
 	isMoving = false;
+	if (!isSprinting && stamina < 1000.0f) stamina += 300.0f * deltaTime;
+	std::cout << stamina << "\n";
 }
 
 void Player::Draw() const {
@@ -68,6 +77,38 @@ void Player::MoveRight(float deltaTime)
 	if (position.x > maxRight)
 	{
 		position.x = maxRight;
+	}
+}
+
+void Player::Sprint(float deltaTime)
+{
+	isSprinting = true;
+
+	if (stamina > 0.0f) {
+		if (facingLeft)
+		{
+			position.x -= sprintSpeed * deltaTime;
+			if (position.x < 0.0f)
+			{
+				position.x = 0.0f;
+			}
+		}
+		if (!facingLeft)
+		{
+			float scaledWidth = currentAnimation->GetFrameWidth() * scale;
+			float maxRight = static_cast<float>(GetScreenWidth()) - scaledWidth;
+
+			position.x += sprintSpeed * deltaTime;
+			if (position.x > maxRight)
+			{
+				position.x = maxRight;
+			}
+		}
+		stamina -= 1000.0f * deltaTime;
+		if (stamina <= 0.0f)
+		{
+			stamina = 0.0f;
+		}
 	}
 }
 
