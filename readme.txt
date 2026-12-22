@@ -22,5 +22,6 @@ TODO:
 	- Walking animation ✅
 	- Running animation with a threshold (stamina) working with shift key ✅
 	- Falling objects
+	- Add lives, with objects lost
 	- Menu system
 	- Character switching
