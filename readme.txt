@@ -21,6 +21,7 @@ TODO:
 	- Background loading ✅
 	- Walking animation ✅
 	- Running animation with a threshold (stamina) working with shift key ✅
+	- Game soundtrack ✅
 	- Falling objects
 	- Add lives, with objects lost
 	- Menu system
