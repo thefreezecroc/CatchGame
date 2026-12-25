@@ -22,7 +22,9 @@ TODO:
 	- Walking animation ✅
 	- Running animation with a threshold (stamina) working with shift key ✅
 	- Game soundtrack ✅
-	- Falling objects
-	- Add lives, with objects lost
+	- Falling objects ✅
+	- Add lives, with objects lost ✅
+	- Game balance and better gameplay
+	- Maybe lines to show the fruits spawn border 
 	- Menu system
 	- Character switching
