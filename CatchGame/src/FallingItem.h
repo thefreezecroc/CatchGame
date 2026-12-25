@@ -5,7 +5,7 @@
 class FallingItem
 {
 public:
-	FallingItem(Rectangle sourceRect, Vector2 startPosition, float fallSpeed, float itemScale, int points, bool golden);
+	FallingItem(Rectangle sourceRect, Vector2 startPosition, float fallSpeed, float itemScale, int points, bool golden, float rotationSpeed);
 	~FallingItem();
 
 	void Update(float deltaTime);
@@ -24,4 +24,6 @@ private:
 	float scale = 3.0f;
 	int scoreValue = 100;
 	bool isGolden = false;
+	float rotation = 0.0f;
+	float rotationSpeed = 0.0f;
 };

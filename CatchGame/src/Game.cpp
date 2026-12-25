@@ -82,7 +82,7 @@ void Game::Update()
 
 	for (auto it = items.begin(); it != items.end();)
 	{
-		it->Update(GetFrameTime());
+		it->Update(deltaTime);
 		if (CheckCollisionRecs(it->GetHitBox(), playerHitbox))
 		{
 			score += it->GetScoreValue();
@@ -144,14 +144,21 @@ void Game::SpawnItem()
 	float drawWidth = cellWidth * itemScale;
 	float drawHeight = cellHeight * itemScale;
 
-	float maxX = static_cast<float>(GetScreenWidth()) - drawWidth;
-	float spawnX = static_cast<float>(GetRandomValue(0, static_cast<int>(maxX > 0.0f ? maxX : 0.0f)));
+	float screenWidth = GetScreenWidth();
+	float spawnAreaWidth = screenWidth * 0.5f;
+
+	float minX = (screenWidth - spawnAreaWidth) / 2.0f;
+	float maxX = minX + spawnAreaWidth - drawWidth;
+	float spawnX = static_cast<float>(GetRandomValue(static_cast<int>(minX), static_cast<int>(maxX)));
 	Vector2 startPostion{ spawnX, -drawHeight };
 
 	float fallSpeed = 200.0f;
 	int points = isGolden ? 100 : 50;
+
+	int direction = (GetRandomValue(0, 1) == 0) ? -1 : 1;
+	float rotationSpeed = direction * static_cast<float>(GetRandomValue(60, 180));
 	
-	items.emplace_back(sourceRect, startPostion, fallSpeed, itemScale, points, isGolden);
+	items.emplace_back(sourceRect, startPostion, fallSpeed, itemScale, points, isGolden, rotationSpeed);
 }
 
 
