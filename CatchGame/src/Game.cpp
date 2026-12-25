@@ -29,7 +29,7 @@ void Game::SetBackground(const char* filePath)
 		background.id = 0;
 	}
 
-	background = LoadTexture("assets/backgrounds/Sunny_Forest.png");
+	background = LoadTexture(filePath);
 }
 
 void Game::Draw()
@@ -53,14 +53,48 @@ void Game::Draw()
 
 		DrawTexturePro(background, sourceRectangle, destRectangle, { 0.0f, 0.0f }, 0.0f, WHITE);
 	}
+	
+	for (const FallingItem& item : items) {
+		item.Draw(fruitsTexture);
+	}
 
 	// Falling items will go here:
 	player.Draw();
+
+	// UI
+	DrawText(TextFormat("Score: %i", score), 20, 20, 30, BLACK);
 }
 
 void Game::Update()
 {
-	player.Update(GetFrameTime());
+	float deltaTime = GetFrameTime();
+
+	player.Update(deltaTime);
+
+	spawnTimer += deltaTime;
+	if (spawnTimer >= spawnInterval)
+	{
+		spawnTimer -= spawnInterval;
+		SpawnItem();
+	}
+
+	Rectangle playerHitbox = player.GetHitbox();
+
+	for (auto it = items.begin(); it != items.end();)
+	{
+		it->Update(GetFrameTime());
+		if (CheckCollisionRecs(it->GetHitBox(), playerHitbox))
+		{
+			score += it->GetScoreValue();
+			it = items.erase(it);
+		}
+		else if (it->IsOffScreen()) {
+			it = items.erase(it);
+		}
+		else {
+			++it;
+		}
+	}
 }
 
 void Game::HandleInput()
@@ -86,12 +120,38 @@ void Game::SpawnItem()
 		return;
 	}
 
-	float cellWidth = static_cast<float>(fruitsTexture.width / sheetColumns);
-	float cellHeight = static_cast<float>(fruitsTexture.height / sheetRows);
+	float cellWidth = static_cast<float>(fruitsTexture.width) / static_cast<float>(sheetColumns);
+	float cellHeight = static_cast<float>(fruitsTexture.height) / static_cast<float>(sheetRows);
 
-	int row = 0;
-	int column = 0;
+	int row = GetRandomValue(0, sheetRows - 1);
+	int column = GetRandomValue(0, sheetColumns - 1);
 
+	bool isGolden = false;
+
+	if (column == 2)
+	{
+		isGolden = true;
+	}
+
+	Rectangle sourceRect{
+		column * cellWidth,
+		row * cellHeight,
+		cellWidth,
+		cellHeight
+	};
+
+	float itemScale = 3.0f;
+	float drawWidth = cellWidth * itemScale;
+	float drawHeight = cellHeight * itemScale;
+
+	float maxX = static_cast<float>(GetScreenWidth()) - drawWidth;
+	float spawnX = static_cast<float>(GetRandomValue(0, static_cast<int>(maxX > 0.0f ? maxX : 0.0f)));
+	Vector2 startPostion{ spawnX, -drawHeight };
+
+	float fallSpeed = 200.0f;
+	int points = isGolden ? 100 : 50;
+	
+	items.emplace_back(sourceRect, startPostion, fallSpeed, itemScale, points, isGolden);
 }
 
 

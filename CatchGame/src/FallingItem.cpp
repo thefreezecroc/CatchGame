@@ -3,7 +3,7 @@
 
 FallingItem::FallingItem(Rectangle sourceRect, Vector2 startPosition, float fallSpeed, float itemScale, int points, bool golden)
 	: sourceRectangle(sourceRect)
-	, positon(startPosition)
+	, position(startPosition)
 	, speed(fallSpeed)
 	, scale(itemScale)
 	, scoreValue(points)
@@ -18,7 +18,7 @@ FallingItem::~FallingItem()
 }
 
 void FallingItem::Update(float deltaTime) {
-	positon.y += speed * deltaTime;
+	position.y += speed * deltaTime;
 }
 
 void FallingItem::Draw(const Texture2D& spriteSheet) const
@@ -32,20 +32,26 @@ void FallingItem::Draw(const Texture2D& spriteSheet) const
 	float drawHeight = sourceRectangle.height * scale;
 
 	Rectangle destRectangle{
-		positon.x,
-		positon.y,
+		position.x,
+		position.y,
 		drawWidth,
 		drawHeight
 	};
 
+	if (isGolden)
+	{
+		Vector2 center{position.x + drawWidth * 0.5f, position.y + drawHeight * 0.5f };
+		DrawCircleV(center, drawWidth * 0.6f, Fade(GOLD, 0.35f));
+	}
+
 	DrawTexturePro(spriteSheet, sourceRectangle, destRectangle, { 0.0f, 0.0f }, 0.0f, WHITE);
 }
 
-Rectangle FallingItem::getHitBox() const
+Rectangle FallingItem::GetHitBox() const
 {
 	return Rectangle{
-		positon.x,
-		positon.y,
+		position.x,
+		position.y,
 		sourceRectangle.width * scale,
 		sourceRectangle.height * scale
 	};
@@ -63,5 +69,5 @@ bool FallingItem::IsGolden() const
 
 bool FallingItem::IsOffScreen() const
 {
-	return positon.y > static_cast<float>(GetScreenHeight());
+	return position.y > static_cast<float>(GetScreenHeight());
 }

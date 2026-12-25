@@ -11,7 +11,7 @@ public:
 	void Update(float deltaTime);
 	void Draw(const Texture2D& spriteSheet) const;
 	
-	Rectangle getHitBox() const;
+	Rectangle GetHitBox() const;
 	int GetScoreValue() const;
 	bool IsGolden() const;
 	bool IsOffScreen() const; // No unload method is needed, because the FallingItem class doesn't own the texture
@@ -19,7 +19,7 @@ public:
 
 private:
 	Rectangle sourceRectangle{};
-	Vector2 positon{};
+	Vector2 position{};
 	float speed = 300.0f;
 	float scale = 3.0f;
 	int scoreValue = 100;
