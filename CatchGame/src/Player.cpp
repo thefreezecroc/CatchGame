@@ -1,5 +1,4 @@
 #include "Player.h"
-#include <iostream>
 
 Player::Player()
 {
@@ -44,7 +43,6 @@ void Player::Update(float deltaTime) {
 	isSprinting = false;
 	isMoving = false;
 	if (!isSprinting && stamina < 1000.0f) stamina += 300.0f * deltaTime;
-	std::cout << stamina << "\n";
 }
 
 void Player::Draw() const {

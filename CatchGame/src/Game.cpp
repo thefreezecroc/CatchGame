@@ -1,5 +1,6 @@
 #include "raylib.h"
 #include "Game.h"
+#include <iostream>
 
 Game::Game()
 {
@@ -30,6 +31,19 @@ void Game::SetBackground(const char* filePath)
 	}
 
 	background = LoadTexture(filePath);
+}
+
+void Game::UpdateDifficulty(float deltaTime)
+{
+	gameTime += deltaTime;
+
+	difficulty = (difficultyRampDuration > 0.0f) ? (gameTime / difficultyRampDuration) : 1.0f;
+	if (difficulty > 1.0f)
+	{
+		difficulty = 1.0f;
+	}
+	spawnInterval = startSpawnInterval + (minSpawnInterval - startSpawnInterval) * difficulty;
+	currentSpawnWidthRatio = startSpawnWidthRatio + (maxSpawnWidthRatio - startSpawnWidthRatio) * difficulty;
 }
 
 void Game::Draw()
@@ -69,6 +83,7 @@ void Game::Update()
 {
 	float deltaTime = GetFrameTime();
 
+	UpdateDifficulty(deltaTime);
 	player.Update(deltaTime);
 
 	spawnTimer += deltaTime;
@@ -90,11 +105,14 @@ void Game::Update()
 		}
 		else if (it->IsOffScreen()) {
 			it = items.erase(it);
+			lives--;
 		}
 		else {
 			++it;
 		}
 	}
+
+	// std::cout << difficulty << " " << lives << "\n";
 }
 
 void Game::HandleInput()
@@ -144,8 +162,8 @@ void Game::SpawnItem()
 	float drawWidth = cellWidth * itemScale;
 	float drawHeight = cellHeight * itemScale;
 
-	float screenWidth = GetScreenWidth();
-	float spawnAreaWidth = screenWidth * 0.5f;
+	float screenWidth = static_cast<float>(GetScreenWidth());
+	float spawnAreaWidth = screenWidth * currentSpawnWidthRatio;
 
 	float minX = (screenWidth - spawnAreaWidth) / 2.0f;
 	float maxX = minX + spawnAreaWidth - drawWidth;
