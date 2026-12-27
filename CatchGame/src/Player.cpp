@@ -25,24 +25,29 @@ void Player::Update(float deltaTime) {
 
 	if (currentAnimation != nullptr)
 	{
-		if (isMoving)
+		if (isMoving && isSprinting && stamina > 0.0f)
 		{
-			currentAnimation = &walkingAnimation;
+			SetAnimation(runningAnimation);
 		}
-		if (!isMoving)
+		else if (isMoving)
 		{
-			currentAnimation = &idleAnimation;
+			SetAnimation(walkingAnimation);
 		}
-		if (isMoving && isSprinting)
-		{
-			currentAnimation = &runningAnimation;
+		else {
+			SetAnimation(idleAnimation);
 		}
-
 		currentAnimation->Update(deltaTime);
+	}
+	if (!isSprinting && stamina < maxStamina)
+	{
+		stamina += staminaRegenRate * deltaTime;
+		if (stamina > maxStamina)
+		{
+			stamina = maxStamina;
+		}
 	}
 	isSprinting = false;
 	isMoving = false;
-	if (!isSprinting && stamina < 1000.0f) stamina += 300.0f * deltaTime;
 }
 
 void Player::Draw() const {
@@ -80,6 +85,12 @@ void Player::MoveRight(float deltaTime)
 
 void Player::Sprint(float deltaTime)
 {
+
+	if (!isMoving)
+	{
+		return;
+	}
+
 	isSprinting = true;
 
 	if (stamina > 0.0f) {
@@ -102,7 +113,7 @@ void Player::Sprint(float deltaTime)
 				position.x = maxRight;
 			}
 		}
-		stamina -= 1000.0f * deltaTime;
+		stamina -= staminaDrainRate * deltaTime;
 		if (stamina <= 0.0f)
 		{
 			stamina = 0.0f;
@@ -140,5 +151,15 @@ Rectangle Player::GetHitbox() const {
 		drawWidth - (horizontalPadding * 2.0f),
 		drawHeight
 	};
+}
+
+float Player::GetStaminaRatio() const
+{
+	if (maxStamina <= 0.0f)
+	{
+		return 0.0f;
+	}
+
+	return stamina / maxStamina;
 }
 

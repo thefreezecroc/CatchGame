@@ -72,11 +72,34 @@ void Game::Draw()
 		item.Draw(fruitsTexture);
 	}
 
-	// Falling items will go here:
+	
 	player.Draw();
 
 	// UI
 	DrawText(TextFormat("Score: %i", score), 20, 20, 30, BLACK);
+
+	float staminaRatio = player.GetStaminaRatio();
+	Rectangle barBackground{ 20.0f, 62.0f, 200.0f, 20.0f };
+	Rectangle barFill{
+		barBackground.x,
+		barBackground.y,
+		barBackground.width * staminaRatio,
+		barBackground.height
+	};
+
+	Color fillColor = LIME;
+	if (staminaRatio < 0.25f)
+	{
+		fillColor = RED;
+	}
+	else if (staminaRatio < 0.5f)
+	{
+		fillColor = GOLD;
+	}
+
+	DrawRectangleRec(barBackground, Fade(BLACK, 0.5f)); 
+	DrawRectangleRec(barFill, fillColor);              
+	DrawRectangleLinesEx(barBackground, 2.0f, BLACK);
 }
 
 void Game::Update()

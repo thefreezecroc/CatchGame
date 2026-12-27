@@ -16,6 +16,7 @@ public:
 	void Sprint(float deltaTime);
 
 	Rectangle GetHitbox() const;
+	float GetStaminaRatio() const;
 
 private:
 	void SetAnimation(Animation& newAnimation);
@@ -25,9 +26,14 @@ private:
 	float scale = 2.0f;
 	bool facingLeft = false;
 	bool isMoving = false;
+
+
 	float stamina = 1000.0f;
+	float maxStamina = 1000.0f;
+	float staminaDrainRate = 1000.0f;
+	float staminaRegenRate = 300.0f;
+
 	bool isSprinting = false;
-	
 	float sprintSpeed = 400.0f;
 
 	Animation idleAnimation;

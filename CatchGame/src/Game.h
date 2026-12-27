@@ -44,5 +44,4 @@ private:
 	float currentSpawnWidthRatio = 0.30f;
 
 	int lives = 5;
-
 };
