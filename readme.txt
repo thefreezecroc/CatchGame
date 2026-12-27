@@ -11,8 +11,9 @@ Ideas:
 	
 Assets:
 	- https://zrghr.itch.io/froots-and-veggies-culinary-pixels - The fruits in the game
-	- https://craftpix.net/freebies/forest-and-trees-free-pixel-backgrounds/ - Forest backgrounds in the game
+	- https://aamatniekss.itch.io/free-pixelart-tileset-cute-forest - The forest tileset in the game
 	- https://craftpix.net/freebies/free-pixel-art-tiny-hero-sprites/ - The sprites in the game
+	- https://xdeviruchi.itch.io/8-bit-fantasy-adventure-music-pack - The background music in the game
 Libraries used: 
 	- https://www.raylib.com/ - Raylib 6.2
 	
