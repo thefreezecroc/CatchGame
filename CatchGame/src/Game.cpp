@@ -1,6 +1,5 @@
 #include "raylib.h"
 #include "Game.h"
-#include <iostream>
 
 Game::Game()
 {	
@@ -106,24 +105,29 @@ void Game::UpdateDifficulty(float deltaTime)
 
 void Game::Draw()
 {	
-	DrawBackgroundLayer(bgSky);
+	// Background
+	DrawBackgroundLayer(bgSky); 
 	DrawBackgroundLayer(bgMountains);
 	DrawBackgroundLayer(bgHills);
 	
+	// Ground
 	DrawGround();
 	
+	// Falling items
 	for (const FallingItem& item : items) {
 		item.Draw(fruitsTexture);
 	}
-
 	
+	// Player
 	player.Draw();
 
-	// UI
+	// Score
 	DrawText(TextFormat("Score: %i", score), 20, 20, 30, BLACK);
 
+	// Stamina
+	DrawText("Stamina:", 20, 62, 20, BLACK);
 	float staminaRatio = player.GetStaminaRatio();
-	Rectangle barBackground{ 20.0f, 62.0f, 200.0f, 20.0f };
+	Rectangle barBackground{ 115.0f, 62.0f, 200.0f, 20.0f };
 	Rectangle barFill{
 		barBackground.x,
 		barBackground.y,
@@ -179,8 +183,6 @@ void Game::Update()
 			++it;
 		}
 	}
-
-	// std::cout << difficulty << " " << lives << "\n";
 }
 
 void Game::HandleInput()

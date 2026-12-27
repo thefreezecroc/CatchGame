@@ -16,10 +16,10 @@ private:
 	void SpawnItem();
 	void UpdateDifficulty(float deltaTime);
 
-	void UnloadSafe(Texture2D& texture);
-	void DrawBackgroundLayer(const Texture2D& texture) const;
+	void UnloadSafe(Texture2D& texture); // This is just a helper function to unload images more easily
+	void DrawBackgroundLayer(const Texture2D& texture) const; // Same for this
 	void DrawGround() const;
-	float GetGroundY() const;
+	float GetGroundY() const;  // This is calculated to dinamically scale the size of the ground
 
 	Player player;
 
