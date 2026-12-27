@@ -121,6 +121,16 @@ void Player::Sprint(float deltaTime)
 	}
 }
 
+void Player::SetGroundY(float groundY)
+{
+	if (currentAnimation == nullptr)
+	{
+		return;
+	}
+	float scaledHeight = currentAnimation->GetFrameHeight() * scale;
+	position.y = groundY - scaledHeight;
+}
+
 void Player::SetAnimation(Animation& newAnimation)
 {
 	if (currentAnimation != &newAnimation)

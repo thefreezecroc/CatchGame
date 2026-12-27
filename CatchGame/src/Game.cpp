@@ -3,34 +3,92 @@
 #include <iostream>
 
 Game::Game()
-{
+{	
+	bgSky = LoadTexture("assets/backgrounds/BG1.png");
+	bgMountains = LoadTexture("assets/backgrounds/BG2.png");
+	bgHills = LoadTexture("assets/backgrounds/BG3.png");
+	tileset = LoadTexture("assets/backgrounds/Tileset.png");
+	decors = LoadTexture("assets/backgrounds/Decors.png");
 	fruitsTexture = LoadTexture("assets/fallingItems/fruits.png");
-	SetBackground("assets/backgrounds/Sunny_Forest.png");
+
+	player.SetGroundY(GetGroundY());
 }
 
 Game::~Game()
 {	
-	if (background.id != 0)
+	UnloadSafe(bgSky);
+	UnloadSafe(bgMountains);
+	UnloadSafe(bgHills);
+	UnloadSafe(tileset);
+	UnloadSafe(decors);
+	UnloadSafe(fruitsTexture);
+}
+
+void Game::UnloadSafe(Texture2D& texture)
+{
+	if (texture.id != 0)
 	{
-		UnloadTexture(background);
-		background.id = 0;
-	}
-	if (fruitsTexture.id != 0)
-	{
-		UnloadTexture(fruitsTexture);
-		fruitsTexture.id = 0;
+		UnloadTexture(texture);
+		texture.id = 0;
 	}
 }
 
-void Game::SetBackground(const char* filePath)
+void Game::DrawBackgroundLayer(const Texture2D& texture) const
 {
-	if (background.id != 0)
+	if (texture.id == 0)
 	{
-		UnloadTexture(background);
-		background.id = 0;
+		return;
+	}
+	Rectangle sourceRect{
+		0.0f,
+		0.0f,
+		static_cast<float>(texture.width),
+		static_cast<float>(texture.height)
+	};
+
+	Rectangle destRect{
+		0.0f,
+		0.0f,
+		static_cast<float>(GetScreenWidth()),
+		static_cast<float>(GetScreenHeight())
+	};
+
+	DrawTexturePro(texture, sourceRect, destRect, { 0.0f, 0.0f }, 0.0f, WHITE);
+}
+
+void Game::DrawGround() const
+{
+	if (tileset.id == 0)
+	{
+		return;
 	}
 
-	background = LoadTexture(filePath);
+	float screenWidth = static_cast<float>(GetScreenWidth());
+	float groundY = GetGroundY();
+	float tileDrawSize = tileSize * tileScale;
+
+	Rectangle grassSource{ tileSize * 1.0f, tileSize * 0.0f, tileSize, tileSize };
+
+	Rectangle dirtSource{ tileSize * 1.0f, tileSize * 1.0f, tileSize, tileSize };
+
+	for (int row = 0; row < groundRows; ++row) 
+	{
+		const Rectangle& sourceRect = (row == 0) ? grassSource : dirtSource;
+		float y = groundY + (static_cast<float>(row) * tileDrawSize);
+
+		for (float x = 0.0f; x < screenWidth; x += tileDrawSize) 
+		{
+			Rectangle destRect{ x, y, tileDrawSize, tileDrawSize };
+			DrawTexturePro(tileset, sourceRect, destRect, { 0.0f, 0.0f }, 0.0f, WHITE);
+		}
+	}
+}
+
+float Game::GetGroundY() const
+{
+	float tileDrawSize = tileSize * tileScale;
+	float groundHeight = tileDrawSize * static_cast<float>(groundRows);
+	return static_cast<float>(GetScreenHeight()) - groundHeight;
 }
 
 void Game::UpdateDifficulty(float deltaTime)
@@ -48,25 +106,11 @@ void Game::UpdateDifficulty(float deltaTime)
 
 void Game::Draw()
 {	
-
-	if (background.id != 0)
-	{
-		Rectangle sourceRectangle{
-			0.0f,
-			0.0f,
-			static_cast<float>(background.width),
-			static_cast<float>(background.height)
-		};
-
-		Rectangle destRectangle{
-			0.0f,
-			0.0f,
-			static_cast<float>(GetScreenWidth()),
-			static_cast<float>(GetScreenHeight())
-		};
-
-		DrawTexturePro(background, sourceRectangle, destRectangle, { 0.0f, 0.0f }, 0.0f, WHITE);
-	}
+	DrawBackgroundLayer(bgSky);
+	DrawBackgroundLayer(bgMountains);
+	DrawBackgroundLayer(bgHills);
+	
+	DrawGround();
 	
 	for (const FallingItem& item : items) {
 		item.Draw(fruitsTexture);
@@ -105,6 +149,7 @@ void Game::Draw()
 void Game::Update()
 {
 	float deltaTime = GetFrameTime();
+	float groundY = GetGroundY();
 
 	UpdateDifficulty(deltaTime);
 	player.Update(deltaTime);
@@ -126,7 +171,7 @@ void Game::Update()
 			score += it->GetScoreValue();
 			it = items.erase(it);
 		}
-		else if (it->IsOffScreen()) {
+		else if (it->IsOffScreen(groundY)) {
 			it = items.erase(it);
 			lives--;
 		}

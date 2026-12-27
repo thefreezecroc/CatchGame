@@ -14,7 +14,7 @@ public:
 	Rectangle GetHitBox() const;
 	int GetScoreValue() const;
 	bool IsGolden() const;
-	bool IsOffScreen() const; // No unload method is needed, because the FallingItem class doesn't own the texture
+	bool IsOffScreen(float groundY) const; // No unload method is needed, because the FallingItem class doesn't own the texture
 							  // The reason why it doesn't own it, is because it would be resource heavy, to load the spriteSheet each time a new object is made
 
 private:

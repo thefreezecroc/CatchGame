@@ -70,7 +70,8 @@ bool FallingItem::IsGolden() const
 	return isGolden;
 }
 
-bool FallingItem::IsOffScreen() const
+bool FallingItem::IsOffScreen(float groundY) const
 {
-	return position.y > static_cast<float>(GetScreenHeight());
+	float drawHeight = sourceRectangle.height * scale;
+	return (position.y + drawHeight) >= groundY;
 }

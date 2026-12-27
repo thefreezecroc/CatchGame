@@ -14,6 +14,7 @@ public:
 	void MoveLeft(float deltaTime);
 	void MoveRight(float deltaTime);
 	void Sprint(float deltaTime);
+	void SetGroundY(float groundY);
 
 	Rectangle GetHitbox() const;
 	float GetStaminaRatio() const;

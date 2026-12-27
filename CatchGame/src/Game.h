@@ -14,15 +14,27 @@ public:
 
 private:
 	void SpawnItem();
-	void SetBackground(const char* filePath);
 	void UpdateDifficulty(float deltaTime);
+
+	void UnloadSafe(Texture2D& texture);
+	void DrawBackgroundLayer(const Texture2D& texture) const;
+	void DrawGround() const;
+	float GetGroundY() const;
 
 	Player player;
 
-	Texture2D background{};
+	std::vector<FallingItem> items;
+
+	Texture2D bgSky{};
+	Texture2D bgMountains{};
+	Texture2D bgHills{};
+	Texture2D tileset{};
+	Texture2D decors{};
 	Texture2D fruitsTexture{};
 
-	std::vector<FallingItem> items;
+	static constexpr float tileSize = 16.0f;
+	float tileScale = 3.0f;
+	int groundRows = 2;
 
 	static constexpr int sheetColumns = 38;
 	static constexpr int sheetRows = 6;
