@@ -11,6 +11,20 @@ Game::Game()
 	fruitsTexture = LoadTexture("assets/fallingItems/fruits.png");
 
 	player.SetGroundY(GetGroundY());
+
+	bgMusic = LoadMusicStream("assets/audio/backgroundMusic/xDeviruchi - And The Journey Begins.wav");
+	if (bgMusic.ctxData != nullptr)
+	{
+		bgMusic.looping = true;
+		SetMusicVolume(bgMusic, 0.4f);
+		PlayMusicStream(bgMusic);
+	}
+
+	gameFont = LoadFontEx("assets/fonts/november_font.ttf", 32, nullptr, 0);
+	if (gameFont.texture.id != 0 && gameFont.texture.id != GetFontDefault().texture.id)
+	{
+		SetTextureFilter(gameFont.texture, TEXTURE_FILTER_POINT);
+	}
 }
 
 Game::~Game()
@@ -21,6 +35,18 @@ Game::~Game()
 	UnloadSafe(tileset);
 	UnloadSafe(decors);
 	UnloadSafe(fruitsTexture);
+
+	if (bgMusic.ctxData != nullptr)
+	{
+		UnloadMusicStream(bgMusic);
+		bgMusic = {};
+	}
+
+	if (gameFont.texture.id != 0 && gameFont.texture.id != GetFontDefault().texture.id)
+	{
+		UnloadFont(gameFont);
+		gameFont = {};
+	}
 }
 
 void Game::UnloadSafe(Texture2D& texture)
@@ -122,12 +148,29 @@ void Game::Draw()
 	player.Draw();
 
 	// Score
-	DrawText(TextFormat("Score: %i", score), 20, 20, 30, BLACK);
+	const char* scoreText = TextFormat("Score: %i", score);
+	float scoreFontSize = 30.0f;
+	float scoreSpacing = 2.0f;
+	DrawTextEx(gameFont, scoreText, { 22.0f, 22.0f }, scoreFontSize, scoreSpacing, Fade(BLACK, 0.7f));
+	DrawTextEx(gameFont, scoreText, { 20.0f, 20.0f }, scoreFontSize, scoreSpacing, WHITE);
 
-	// Stamina
-	DrawText("Stamina:", 20, 62, 20, BLACK);
+	// Stamina text
+	const char* staminaLabel = "Stamina:";
+	float labelFontSize = 30.0f; 
+	float labelSpacing = 1.0f;
+	Vector2 labelSize = MeasureTextEx(gameFont, staminaLabel, labelFontSize, labelSpacing);
+
+	float barX = 20.0f + labelSize.x + 12.0f; 
+	float barY = 62.0f;
+	float barHeight = 20.0f;
+	float labelY = barY + (barHeight - labelSize.y) * 0.5f;
+
+	DrawTextEx(gameFont, staminaLabel, { 22.0f, labelY + 2.0f }, labelFontSize, labelSpacing, Fade(BLACK, 0.7f));
+	DrawTextEx(gameFont, staminaLabel, { 20.0f, labelY }, labelFontSize, labelSpacing, WHITE);
+
+	// Stamina bar 
 	float staminaRatio = player.GetStaminaRatio();
-	Rectangle barBackground{ 115.0f, 62.0f, 200.0f, 20.0f };
+	Rectangle barBackground{ barX, barY, 200.0f, barHeight };
 	Rectangle barFill{
 		barBackground.x,
 		barBackground.y,
@@ -145,8 +188,8 @@ void Game::Draw()
 		fillColor = GOLD;
 	}
 
-	DrawRectangleRec(barBackground, Fade(BLACK, 0.5f)); 
-	DrawRectangleRec(barFill, fillColor);              
+	DrawRectangleRec(barBackground, Fade(BLACK, 0.5f));
+	DrawRectangleRec(barFill, fillColor);
 	DrawRectangleLinesEx(barBackground, 2.0f, BLACK);
 }
 
@@ -182,6 +225,11 @@ void Game::Update()
 		else {
 			++it;
 		}
+	}
+
+	if (bgMusic.ctxData != nullptr)
+	{
+		UpdateMusicStream(bgMusic);
 	}
 }
 

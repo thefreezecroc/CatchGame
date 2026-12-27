@@ -5,6 +5,7 @@
 int main() {
     InitWindow(Constants::SCREEN_WIDTH, Constants::SCREEN_HEIGHT, Constants::WINDOW_TITLE);
     SetTargetFPS(Constants::TARGET_FPS);
+    InitAudioDevice();
 
     Game game;
 
@@ -20,6 +21,7 @@ int main() {
         EndDrawing();
     }
 
+    CloseAudioDevice();
     CloseWindow();
     return 0;
 }
