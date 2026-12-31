@@ -3,6 +3,14 @@
 #include "FallingItem.h"
 #include <vector>
 
+enum class GameState 
+{
+	Menu,
+	Playing,
+	Settings,
+	Controls
+};
+
 class Game
 {
 public:
@@ -21,6 +29,25 @@ private:
 	void DrawGround() const;
 	float GetGroundY() const;  // This is calculated to dinamically scale the size of the ground
 
+	// Menu & audio settings
+	void StartGameplay();
+	void DrawMenuBackground() const;
+	Rectangle GetButtonRect(const char* text, float centerY, float fontSize, float spacing) const;
+	void DrawMenuButton(const char* text, float centerY, float fontSize, float spacing) const;
+	Rectangle GetVolumeSliderRect() const;
+	void DrawControls() const;
+	void DrawSettings() const;
+
+	float masterVolume = 1.0f;     
+	bool isDraggingVolume = false;
+
+	static constexpr float menuFontSize = 32.0f; 
+	static constexpr float menuSpacing = 2.0f;
+	static constexpr float playOffsetY = -60.0f;
+	static constexpr float controlsOffsetY = 0.0f;
+	static constexpr float settingsOffsetY = 60.0f;
+	static constexpr float backOffsetY = 130.0f;
+
 	Player player;
 
 	std::vector<FallingItem> items;
@@ -31,6 +58,7 @@ private:
 	Texture2D tileset{};
 	Texture2D decors{};
 	Texture2D fruitsTexture{};
+	Texture2D menuBackground{};
 
 	static constexpr float tileSize = 16.0f;
 	float tileScale = 3.0f;
@@ -57,6 +85,9 @@ private:
 
 	int lives = 5;
 
+	GameState state = GameState::Menu;
+
 	Music bgMusic{};
+	Music titleMusic{};
 	Font gameFont{};
 };

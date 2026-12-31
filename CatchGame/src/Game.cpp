@@ -3,6 +3,11 @@
 
 Game::Game()
 {	
+	// Menu textures
+
+	menuBackground = LoadTexture("assets/backgrounds/menu/menuBackground.png");
+
+	// Gameplay textures
 	bgSky = LoadTexture("assets/backgrounds/BG1.png");
 	bgMountains = LoadTexture("assets/backgrounds/BG2.png");
 	bgHills = LoadTexture("assets/backgrounds/BG3.png");
@@ -12,14 +17,24 @@ Game::Game()
 
 	player.SetGroundY(GetGroundY());
 
+	// Music loading
 	bgMusic = LoadMusicStream("assets/audio/backgroundMusic/xDeviruchi - And The Journey Begins.wav");
 	if (bgMusic.ctxData != nullptr)
 	{
 		bgMusic.looping = true;
-		SetMusicVolume(bgMusic, 0.4f);
-		PlayMusicStream(bgMusic);
+		SetMusicVolume(bgMusic, 0.3f);
+	}
+	titleMusic = LoadMusicStream("assets/audio/backgroundMusic/xDeviruchi - Title Theme.wav");
+	if (titleMusic.ctxData != nullptr)
+	{
+		titleMusic.looping = true;
+		SetMusicVolume(titleMusic, 0.3f);
+		PlayMusicStream(titleMusic);
 	}
 
+	SetMasterVolume(masterVolume);
+
+	// Font loading
 	gameFont = LoadFontEx("assets/fonts/november_font.ttf", 32, nullptr, 0);
 	if (gameFont.texture.id != 0 && gameFont.texture.id != GetFontDefault().texture.id)
 	{
@@ -29,19 +44,29 @@ Game::Game()
 
 Game::~Game()
 {	
+	// Unload background textures
 	UnloadSafe(bgSky);
 	UnloadSafe(bgMountains);
 	UnloadSafe(bgHills);
 	UnloadSafe(tileset);
 	UnloadSafe(decors);
 	UnloadSafe(fruitsTexture);
+	UnloadSafe(menuBackground);
 
+	// Unload music
 	if (bgMusic.ctxData != nullptr)
 	{
 		UnloadMusicStream(bgMusic);
 		bgMusic = {};
 	}
 
+	if (titleMusic.ctxData != nullptr)
+	{
+		UnloadMusicStream(titleMusic);
+		titleMusic = {};
+	}
+
+	// Unload fonts
 	if (gameFont.texture.id != 0 && gameFont.texture.id != GetFontDefault().texture.id)
 	{
 		UnloadFont(gameFont);
@@ -83,7 +108,7 @@ void Game::DrawBackgroundLayer(const Texture2D& texture, float maxShift, float p
 		destX,
 		0.0f,
 		destWidth,
-		static_cast<float>(GetScreenHeight())
+		screenHeight
 	};
 
 	DrawTexturePro(texture, sourceRect, destRect, { 0.0f, 0.0f }, 0.0f, WHITE);
@@ -139,6 +164,33 @@ void Game::UpdateDifficulty(float deltaTime)
 
 void Game::Draw()
 {	
+	if (state != GameState::Playing)
+	{
+		DrawMenuBackground();
+
+		if (state == GameState::Menu)
+		{
+			float screenWidth = static_cast<float>(GetScreenWidth());
+			float screenHeight = static_cast<float>(GetScreenHeight());
+			float screenCenterY = screenHeight * 0.5f;
+
+			DrawRectangle(0, 0, static_cast<int>(screenWidth), static_cast<int>(screenHeight), Fade(BLACK, 0.35f));
+
+			DrawMenuButton("Play", screenCenterY + playOffsetY, menuFontSize, menuSpacing);
+			DrawMenuButton("Controls", screenCenterY + controlsOffsetY, menuFontSize, menuSpacing);
+			DrawMenuButton("Settings", screenCenterY + settingsOffsetY, menuFontSize, menuSpacing);
+		}
+		else if (state == GameState::Controls)
+		{
+			DrawControls();
+		}
+		else if (state == GameState::Settings)
+		{
+			DrawSettings();
+		}
+		return;
+	}
+
 	float screenWidth = static_cast<float>(GetScreenWidth());
 
 	Rectangle playerBox = player.GetHitbox();
@@ -218,6 +270,15 @@ void Game::Draw()
 
 void Game::Update()
 {
+	if (state != GameState::Playing)
+	{
+		if (titleMusic.ctxData != nullptr)
+		{
+			UpdateMusicStream(titleMusic);
+		}
+		return;
+	}
+
 	float deltaTime = GetFrameTime();
 	float groundY = GetGroundY();
 
@@ -258,6 +319,96 @@ void Game::Update()
 
 void Game::HandleInput()
 {	
+	float screenCenterY = static_cast<float>(GetScreenHeight()) * 0.5f;
+	Vector2 mousePosition = GetMousePosition();
+
+	if (state == GameState::Menu)
+	{
+		if (IsKeyPressed(KEY_ENTER))
+		{
+			StartGameplay();
+			return;
+		}
+
+		if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+		{
+			if (CheckCollisionPointRec(mousePosition, GetButtonRect("Play", screenCenterY + playOffsetY, menuFontSize, menuSpacing)))
+			{
+				StartGameplay();
+			}
+			else if (CheckCollisionPointRec(mousePosition, GetButtonRect("Controls", screenCenterY + controlsOffsetY, menuFontSize, menuSpacing)))
+			{
+				state = GameState::Controls;
+			}
+			else if (CheckCollisionPointRec(mousePosition, GetButtonRect("Settings", screenCenterY + settingsOffsetY, menuFontSize, menuSpacing)))
+			{
+				state = GameState::Settings;
+			}
+		}
+		return;
+	}
+
+	if (state == GameState::Controls)
+	{
+		bool isBackClicked = IsMouseButtonPressed(MOUSE_BUTTON_LEFT) &&
+			CheckCollisionPointRec(mousePosition, GetButtonRect("Back", screenCenterY + backOffsetY, menuFontSize, menuSpacing));
+
+		if (isBackClicked || IsKeyPressed(KEY_ESCAPE))
+		{
+			state = GameState::Menu;
+		}
+		return;
+	}
+
+	if (state == GameState::Settings)
+	{
+		Rectangle sliderBackground = GetVolumeSliderRect();
+		Rectangle sliderGrabArea{
+			sliderBackground.x - 14.0f,
+			sliderBackground.y - 14.0f,
+			sliderBackground.width + 28.0f,
+			sliderBackground.height + 28.0f
+		};
+
+		if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && CheckCollisionPointRec(mousePosition, sliderGrabArea))
+		{
+			isDraggingVolume = true;
+		}
+
+		if (isDraggingVolume)
+		{
+			if (IsMouseButtonDown(MOUSE_BUTTON_LEFT))
+			{
+				float newVolume = (mousePosition.x - sliderBackground.x) / sliderBackground.width;
+				if (newVolume < 0.0f)
+				{
+					newVolume = 0.0f;
+				}
+				else if (newVolume > 1.0f)
+				{
+					newVolume = 1.0f;
+				}
+
+				masterVolume = newVolume;
+				SetMasterVolume(masterVolume);
+			}
+			else
+			{
+				isDraggingVolume = false;
+			}
+		}
+
+		bool isBackClicked = IsMouseButtonPressed(MOUSE_BUTTON_LEFT) &&
+			CheckCollisionPointRec(mousePosition, GetButtonRect("Back", screenCenterY + backOffsetY, menuFontSize, menuSpacing));
+
+		if (isBackClicked || IsKeyPressed(KEY_ESCAPE))
+		{
+			isDraggingVolume = false;
+			state = GameState::Menu;
+		}
+		return;
+	}
+
 	if (IsKeyDown(KEY_A) || IsKeyDown(KEY_LEFT))
 	{	
 		player.MoveLeft(GetFrameTime());
@@ -320,4 +471,129 @@ void Game::SpawnItem()
 	items.emplace_back(sourceRect, startPostion, fallSpeed, itemScale, points, isGolden, rotationSpeed);
 }
 
+void Game::StartGameplay()
+{
+	if (titleMusic.ctxData != nullptr)
+	{
+		StopMusicStream(titleMusic);
+	}
+	if (bgMusic.ctxData != nullptr)
+	{
+		PlayMusicStream(bgMusic);
+	}
+	state = GameState::Playing;
+}
 
+void Game::DrawMenuBackground() const
+{
+	if (menuBackground.id == 0)
+	{
+		return;
+	}
+
+	float screenWidth = static_cast<float>(GetScreenWidth());
+	float screenHeight = static_cast<float>(GetScreenHeight());
+
+	Rectangle sourceRect{
+		0.0f,
+		0.0f,
+		static_cast<float>(menuBackground.width),
+		static_cast<float>(menuBackground.height)
+	};
+	Rectangle destRect{
+		0.0f,
+		0.0f,
+		screenWidth,
+		screenHeight
+	};
+
+	DrawTexturePro(menuBackground, sourceRect, destRect, { 0.0f, 0.0f }, 0.0f, WHITE);
+}
+
+Rectangle Game::GetButtonRect(const char* text, float centerY, float fontSize, float spacing) const
+{
+	Vector2 textSize = MeasureTextEx(gameFont, text, fontSize, spacing);
+	float buttonX = (static_cast<float>(GetScreenWidth()) - textSize.x) * 0.5f;
+	float buttonY = centerY - (textSize.y * 0.5f);
+
+	return Rectangle{ buttonX, buttonY, textSize.x, textSize.y };
+}
+
+void Game::DrawMenuButton(const char* text, float centerY, float fontSize, float spacing) const
+{
+	Rectangle buttonRect = GetButtonRect(text, centerY, fontSize, spacing);
+	bool isHovered = CheckCollisionPointRec(GetMousePosition(), buttonRect);
+	Color textColor = isHovered ? GOLD : WHITE;
+
+	DrawTextEx(gameFont, text, { buttonRect.x + 2.0f, buttonRect.y + 2.0f }, fontSize, spacing, Fade(BLACK, 0.75f));
+	DrawTextEx(gameFont, text, { buttonRect.x, buttonRect.y }, fontSize, spacing, textColor);
+}
+
+Rectangle Game::GetVolumeSliderRect() const
+{
+	float sliderWidth = 320.0f;
+	float sliderHeight = 16.0f;
+	float sliderX = (static_cast<float>(GetScreenWidth()) - sliderWidth) * 0.5f;
+	float sliderY = static_cast<float>(GetScreenHeight()) * 0.5f;
+
+	return Rectangle{ sliderX, sliderY, sliderWidth, sliderHeight };
+}
+
+void Game::DrawControls() const
+{
+	float screenWidth = static_cast<float>(GetScreenWidth());
+	float screenHeight = static_cast<float>(GetScreenHeight());
+	float screenCenterY = screenHeight * 0.5f;
+
+	DrawRectangle(0, 0, static_cast<int>(screenWidth), static_cast<int>(screenHeight), Fade(BLACK, 0.55f));
+
+	auto DrawCenteredLine = [&](const char* text, float lineY, float fontSize, Color color)
+		{
+			Vector2 textSize = MeasureTextEx(gameFont, text, fontSize, 2.0f);
+			float lineX = (screenWidth - textSize.x) * 0.5f;
+			DrawTextEx(gameFont, text, { lineX + 2.0f, lineY + 2.0f }, fontSize, 2.0f, Fade(BLACK, 0.8f));
+			DrawTextEx(gameFont, text, { lineX, lineY }, fontSize, 2.0f, color);
+		};
+
+	DrawCenteredLine("Controls", screenCenterY - 130.0f, 48.0f, GOLD);
+	DrawCenteredLine("Move:  A / D  or  Arrow Keys", screenCenterY - 45.0f, 24.0f, WHITE);
+	DrawCenteredLine("Sprint:  Hold Left / Right Shift", screenCenterY + 0.0f, 24.0f, WHITE);
+	DrawCenteredLine("Back:  ESC", screenCenterY + 45.0f, 24.0f, LIGHTGRAY);
+
+	DrawMenuButton("Back", screenCenterY + backOffsetY, menuFontSize, menuSpacing);
+}
+
+void Game::DrawSettings() const
+{
+	float screenWidth = static_cast<float>(GetScreenWidth());
+	float screenHeight = static_cast<float>(GetScreenHeight());
+	float screenCenterY = screenHeight * 0.5f;
+
+	DrawRectangle(0, 0, static_cast<int>(screenWidth), static_cast<int>(screenHeight), Fade(BLACK, 0.55f));
+
+	const char* headingText = "Settings";
+	Vector2 headingSize = MeasureTextEx(gameFont, headingText, 48.0f, 2.0f);
+	float headingX = (screenWidth - headingSize.x) * 0.5f;
+	float headingY = screenCenterY - 130.0f;
+	DrawTextEx(gameFont, headingText, { headingX + 2.0f, headingY + 2.0f }, 48.0f, 2.0f, Fade(BLACK, 0.8f));
+	DrawTextEx(gameFont, headingText, { headingX, headingY }, 48.0f, 2.0f, GOLD);
+
+	const char* volumeLabel = TextFormat("Volume: %i%%", static_cast<int>(masterVolume * 100.0f + 0.5f));
+	Vector2 labelSize = MeasureTextEx(gameFont, volumeLabel, 26.0f, 1.5f);
+	float labelX = (screenWidth - labelSize.x) * 0.5f;
+	float labelY = screenCenterY - 48.0f;
+	DrawTextEx(gameFont, volumeLabel, { labelX, labelY }, 26.0f, 1.5f, WHITE);
+
+	Rectangle sliderBackground = GetVolumeSliderRect();
+	Rectangle sliderFill{ sliderBackground.x, sliderBackground.y, sliderBackground.width * masterVolume, sliderBackground.height };
+
+	DrawRectangleRec(sliderBackground, Fade(BLACK, 0.65f));
+	DrawRectangleRec(sliderFill, GOLD);
+	DrawRectangleLinesEx(sliderBackground, 2.0f, WHITE);
+
+	float knobX = sliderBackground.x + (sliderBackground.width * masterVolume);
+	float knobY = sliderBackground.y + (sliderBackground.height * 0.5f);
+	DrawCircleV({ knobX, knobY }, 12.0f, isDraggingVolume ? YELLOW : WHITE);
+
+	DrawMenuButton("Back", screenCenterY + backOffsetY, menuFontSize, menuSpacing);
+}
