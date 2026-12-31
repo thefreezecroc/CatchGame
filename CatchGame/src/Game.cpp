@@ -58,12 +58,20 @@ void Game::UnloadSafe(Texture2D& texture)
 	}
 }
 
-void Game::DrawBackgroundLayer(const Texture2D& texture) const
+void Game::DrawBackgroundLayer(const Texture2D& texture, float maxShift, float playerNormalizedX) const
 {
 	if (texture.id == 0)
 	{
 		return;
 	}
+
+	float screenWidth = static_cast<float>(GetScreenWidth());
+	float screenHeight = static_cast<float>(GetScreenHeight());
+
+	float destWidth = screenWidth + (maxShift * 2.0f); // So the images don't hang out when they move
+	float offsetX = -playerNormalizedX * maxShift; // Because it is is -playerNormalizedX it moves to the opposite direction of the player
+	float destX = -maxShift + offsetX;
+
 	Rectangle sourceRect{
 		0.0f,
 		0.0f,
@@ -72,9 +80,9 @@ void Game::DrawBackgroundLayer(const Texture2D& texture) const
 	};
 
 	Rectangle destRect{
+		destX,
 		0.0f,
-		0.0f,
-		static_cast<float>(GetScreenWidth()),
+		destWidth,
 		static_cast<float>(GetScreenHeight())
 	};
 
@@ -131,10 +139,25 @@ void Game::UpdateDifficulty(float deltaTime)
 
 void Game::Draw()
 {	
+	float screenWidth = static_cast<float>(GetScreenWidth());
+
+	Rectangle playerBox = player.GetHitbox();
+	float playerCenterX = playerBox.x + (playerBox.width * 0.5f);
+	float playerNormalizedX = (screenWidth > 0.0f) ? ((playerCenterX / screenWidth * 2.0f - 1.0f)) : 0.0f; // To always put x between -1 and 1, this is just incase of a screen resize
+
+	if (playerNormalizedX < -1.0f)
+	{
+		playerNormalizedX = -1.0f;
+	}
+	else if (playerNormalizedX > 1.0f)
+	{
+		playerNormalizedX = 1.0f;
+	}
+
 	// Background
-	DrawBackgroundLayer(bgSky); 
-	DrawBackgroundLayer(bgMountains);
-	DrawBackgroundLayer(bgHills);
+	DrawBackgroundLayer(bgSky, 0.0f, playerNormalizedX); 
+	DrawBackgroundLayer(bgMountains, 10.0f, playerNormalizedX);
+	DrawBackgroundLayer(bgHills, 24.0f, playerNormalizedX);
 	
 	// Ground
 	DrawGround();

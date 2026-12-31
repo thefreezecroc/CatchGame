@@ -17,7 +17,7 @@ private:
 	void UpdateDifficulty(float deltaTime);
 
 	void UnloadSafe(Texture2D& texture); // This is just a helper function to unload images more easily
-	void DrawBackgroundLayer(const Texture2D& texture) const; // Same for this
+	void DrawBackgroundLayer(const Texture2D& texture, float maxShift, float playerNormalizedX) const; // Same for this
 	void DrawGround() const;
 	float GetGroundY() const;  // This is calculated to dinamically scale the size of the ground
 
