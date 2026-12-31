@@ -15,6 +15,7 @@ Assets:
 	- https://craftpix.net/freebies/free-pixel-art-tiny-hero-sprites/ - The sprites in the game
 	- https://xdeviruchi.itch.io/8-bit-fantasy-adventure-music-pack - The background music in the game
 	- https://www.1001fonts.com/november-font.html - The font in the game
+	- https://craftpix.net/freebies/forest-and-trees-free-pixel-backgrounds/ - The title screen background
 Libraries used: 
 	- https://www.raylib.com/ - Raylib 6.2
 	
@@ -26,7 +27,10 @@ TODO:
 	- Game soundtrack ✅
 	- Falling objects ✅
 	- Add lives, with objects lost ✅
-	- Game balance and better gameplay
-	- Maybe lines to show the fruits spawn border 
-	- Menu system
-	- Character switching
+	- Menu system ✅
+	- Pause menu
+	- Game balance and better gameplay, like fruits that damage the player and powerups
+	- Lines to show the fruits spawn border 
+	- Sfx sounds
+
+	
