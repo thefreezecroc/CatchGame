@@ -159,8 +159,14 @@ void Game::UpdateDifficulty(float deltaTime)
 	{
 		difficulty = 1.0f;
 	}
+
+	// Linear interpolation
 	spawnInterval = startSpawnInterval + (minSpawnInterval - startSpawnInterval) * difficulty;
 	currentSpawnWidthRatio = startSpawnWidthRatio + (maxSpawnWidthRatio - startSpawnWidthRatio) * difficulty;
+	currentFallSpeed = startFallSpeed + (maxFallSpeed - startFallSpeed) * difficulty;
+	float playerSpeedMultiplier = startPlayerSpeedMultiplier + (maxPlayerSpeedMultiplier - startPlayerSpeedMultiplier) * difficulty;
+	player.SetSpeedMultiplier(playerSpeedMultiplier);
+
 }
 
 void Game::Draw()
@@ -174,6 +180,13 @@ void Game::Draw()
 	{
 		DrawGameplay();
 		DrawPauseMenu();
+		return;
+	}
+
+	if (state == GameState::GameOver)
+	{
+		DrawGameplay();
+		DrawGameOver();
 		return;
 	}
 
@@ -197,12 +210,6 @@ void Game::Draw()
 	else if (state == GameState::Settings)
 	{
 		DrawSettings();
-	}
-	if (state == GameState::GameOver)
-	{
-		DrawGameplay();
-		DrawGameOver();
-		return;
 	}
 }
 
@@ -229,10 +236,11 @@ void Game::Update()
 	player.Update(deltaTime);
 
 	spawnTimer += deltaTime;
-	if (spawnTimer >= spawnInterval)
+	if (spawnTimer >= nextSpawnDelay)
 	{
-		spawnTimer -= spawnInterval;
+		spawnTimer -= nextSpawnDelay;
 		SpawnItem();
+		nextSpawnDelay = CalculateNextSpawnDelay();
 	}
 
 	Rectangle playerHitbox = player.GetHitbox();
@@ -434,6 +442,19 @@ void Game::HandleInput()
 		return;
 	}
 
+	// This is just to test the gameplay
+	if (state == GameState::Playing)
+	{
+		if (IsKeyPressed(KEY_F1))
+		{
+			UpdateDifficulty(10.0f);
+		}
+		if (IsKeyPressed(KEY_F3))
+		{
+			isDebugVisible = !isDebugVisible;
+		}
+	}
+
 	if (IsKeyDown(KEY_A) || IsKeyDown(KEY_LEFT))
 	{	
 		player.MoveLeft(GetFrameTime());
@@ -487,13 +508,35 @@ void Game::SpawnItem()
 	float spawnX = static_cast<float>(GetRandomValue(static_cast<int>(minX), static_cast<int>(maxX)));
 	Vector2 startPostion{ spawnX, -drawHeight };
 
-	float fallSpeed = 200.0f;
+	float typeMultiplier = isGolden ? goldenSpeedMultiplier : 1.0f;
+	float speedJitter = static_cast<float>(GetRandomValue(92, 108)) / 100.0f;
+	float fallSpeed = currentFallSpeed * typeMultiplier * speedJitter;
+
 	int points = isGolden ? 100 : 50;
 
 	int direction = (GetRandomValue(0, 1) == 0) ? -1 : 1;
-	float rotationSpeed = direction * static_cast<float>(GetRandomValue(60, 180));
+	float rotationSpeed = direction * static_cast<float>(GetRandomValue(60, 180)) * typeMultiplier;
 	
 	items.emplace_back(sourceRect, startPostion, fallSpeed, itemScale, points, isGolden, rotationSpeed);
+}
+
+float Game::CalculateNextSpawnDelay()
+{
+	itemsLeftInBurst--;
+
+	if (itemsLeftInBurst <= 0)
+	{
+		itemsLeftInBurst = GetRandomValue(minBurstItems, maxBurstItems);
+		float breatherMultiplier = static_cast<float>(GetRandomValue(140, 160)) / 100.0f; // The reason it is divided by 100 is to give a number between 0 and 1
+		return spawnInterval * breatherMultiplier;
+	}
+	float burstMultiplier = static_cast<float>(GetRandomValue(50, 70)) / 100.0f;
+	float delay = spawnInterval * burstMultiplier;
+	if (delay < minBurstDelay)
+	{
+		delay = minBurstDelay;
+	}
+	return delay;
 }
 
 void Game::StartGameplay()
@@ -683,6 +726,7 @@ void Game::DrawSpawnIndicators(float groundY) const
 	DrawBush(leftCenterX,false);
 	DrawBush(rightCenterX, true);
 }
+
 void Game::PauseGameplay()
 {
 	if (bgMusic.ctxData != nullptr)
@@ -804,6 +848,17 @@ void Game::DrawGameplay()
 	float livesY = 20.0f;
 	DrawTextEx(gameFont, livesText, { livesX + 2.0f, livesY + 2.0f }, livesFontSize, livesSpacing, Fade(BLACK, 0.7f));
 	DrawTextEx(gameFont, livesText, { livesX, livesY }, livesFontSize, livesSpacing, (lives == 1) ? RED : WHITE);
+
+	// Debug
+	if (isDebugVisible)
+	{
+		DrawRectangle(16, 100, 290, 128, Fade(BLACK, 0.55f));
+		DrawText(TextFormat("Time: %.1fs", gameTime), 24, 108, 18, WHITE);
+		DrawText(TextFormat("Difficulty: %.2f", difficulty), 24, 130, 18, WHITE);
+		DrawText(TextFormat("Spawn Interval: %.2fs", spawnInterval), 24, 152, 18, WHITE);
+		DrawText(TextFormat("Fall Speed: %.0f", currentFallSpeed), 24, 174, 18, WHITE);
+		DrawText(TextFormat("Spawn Width: %.2f", currentSpawnWidthRatio), 24, 196, 18, WHITE);
+	}
 }
 
 void Game::DrawPauseMenu() const
@@ -838,8 +893,13 @@ void Game::ResetGame()
 	spawnTimer = 0.0f;
 	spawnInterval = startSpawnInterval;
 	currentSpawnWidthRatio = startSpawnWidthRatio;
+	currentFallSpeed = startFallSpeed;
+
+	itemsLeftInBurst = GetRandomValue(minBurstItems, maxBurstItems);
+	nextSpawnDelay = 0.5f;
 
 	player.Reset(GetGroundY());
+	player.SetSpeedMultiplier(startPlayerSpeedMultiplier);
 }
 
 void Game::DrawGameOver() const

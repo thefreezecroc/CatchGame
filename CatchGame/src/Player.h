@@ -20,6 +20,9 @@ public:
 	Rectangle GetHitbox() const;
 	float GetStaminaRatio() const;
 
+	void SetSpeedMultiplier(float multiplier);
+	float GetSpeedMultiplier() const { return speedMultiplier; }
+
 private:
 	void SetAnimation(Animation& newAnimation);
 
@@ -36,6 +39,8 @@ private:
 
 	bool isSprinting = false;
 	float sprintSpeed = 400.0f;
+
+	float speedMultiplier = 1.0f;
 
 	Animation idleAnimation;
 	Animation walkingAnimation;

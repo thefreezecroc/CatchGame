@@ -36,7 +36,13 @@ void Player::Update(float deltaTime) {
 		else {
 			SetAnimation(idleAnimation);
 		}
-		currentAnimation->Update(deltaTime);
+		if (isMoving)
+		{
+			currentAnimation->Update(deltaTime * speedMultiplier);
+		}
+		else {
+			currentAnimation->Update(deltaTime);
+		}
 	}
 	if (!isSprinting && stamina < maxStamina)
 	{
@@ -61,7 +67,7 @@ void Player::MoveLeft(float deltaTime)
 	facingLeft = true;
 	isMoving = true;
 
-	position.x -= speed * deltaTime;
+	position.x -= speed * speedMultiplier * deltaTime;
 	if (position.x < 0.0f)
 	{
 		position.x = 0.0f;
@@ -76,7 +82,7 @@ void Player::MoveRight(float deltaTime)
 	float scaledWidth = currentAnimation->GetFrameWidth() * scale;
 	float maxRight = static_cast<float>(GetScreenWidth()) - scaledWidth;
 
-	position.x += speed * deltaTime;
+	position.x += speed * speedMultiplier * deltaTime;
 	if (position.x > maxRight)
 	{
 		position.x = maxRight;
@@ -96,7 +102,7 @@ void Player::Sprint(float deltaTime)
 	if (stamina > 0.0f) {
 		if (facingLeft)
 		{
-			position.x -= sprintSpeed * deltaTime;
+			position.x -= sprintSpeed * speedMultiplier * deltaTime;
 			if (position.x < 0.0f)
 			{
 				position.x = 0.0f;
@@ -107,7 +113,7 @@ void Player::Sprint(float deltaTime)
 			float scaledWidth = currentAnimation->GetFrameWidth() * scale;
 			float maxRight = static_cast<float>(GetScreenWidth()) - scaledWidth;
 
-			position.x += sprintSpeed * deltaTime;
+			position.x += sprintSpeed * speedMultiplier * deltaTime;
 			if (position.x > maxRight)
 			{
 				position.x = maxRight;
@@ -173,9 +179,15 @@ float Player::GetStaminaRatio() const
 	return stamina / maxStamina;
 }
 
+void Player::SetSpeedMultiplier(float multiplier)
+{
+	speedMultiplier = multiplier;
+}
+
 void Player::Reset(float groundY)
 {
 	SetGroundY(groundY);
+	speedMultiplier = 1.0f;
 
 	float scaledWidth = currentAnimation->GetFrameWidth() * scale;
 	position.x = (static_cast<float>(GetScreenWidth()) - scaledWidth) / 2.0f;

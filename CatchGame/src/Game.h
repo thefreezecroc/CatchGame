@@ -32,6 +32,7 @@ private:
 	void DrawGameplay();
 	float GetGroundY() const;  // This is calculated to dinamically scale the size of the ground
 	void DrawSpawnIndicators(float groundY) const;
+	float CalculateNextSpawnDelay();
 
 	// Menu & audio settings
 	void StartGameplay();
@@ -50,12 +51,12 @@ private:
 	void ResetGame();
 	void DrawGameOver() const;
 
-	static constexpr float resumeOffsetY = -20.0f;
-	static constexpr float mainMenuOffsetY = 45.0f;
-
 	float masterVolume = 1.0f;     
 	bool isDraggingVolume = false;
+	bool isDebugVisible = false;
 
+	static constexpr float resumeOffsetY = -20.0f;
+	static constexpr float mainMenuOffsetY = 45.0f;
 	static constexpr float menuFontSize = 32.0f; 
 	static constexpr float menuSpacing = 2.0f;
 	static constexpr float playOffsetY = -60.0f;
@@ -90,7 +91,7 @@ private:
 	float spawnInterval = 1.2f;
 	
 	float gameTime = 0.0f;
-	float difficultyRampDuration = 500.0f; // Seconds until difficulty is increased
+	float difficultyRampDuration = 80.0f; // Seconds until difficulty is increased
 	float difficulty = 0.0f; // 0.0f = easiest, 1.0f = hardest
 
 	float startSpawnInterval = 1.2f; 
@@ -99,6 +100,22 @@ private:
 	float startSpawnWidthRatio = 0.30f; 
 	float maxSpawnWidthRatio = 1.0f;
 	float currentSpawnWidthRatio = 0.30f;
+
+	float nextSpawnDelay = 0.5f;
+	int itemsLeftInBurst = 4;
+
+	static constexpr int minBurstItems = 3;
+	static constexpr int maxBurstItems = 4;
+	static constexpr float minBurstDelay = 0.25f;
+
+	static constexpr float startFallSpeed = 190.0f;
+	static constexpr float maxFallSpeed = 320.0f;
+	static constexpr float goldenSpeedMultiplier = 1.4f;
+
+	float currentFallSpeed = startFallSpeed;
+
+	static constexpr float startPlayerSpeedMultiplier = 0.85f;
+	static constexpr float maxPlayerSpeedMultiplier = 1.5f;
 
 	float decorScale = 3.0f;
 
