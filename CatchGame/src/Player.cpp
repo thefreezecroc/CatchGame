@@ -173,3 +173,15 @@ float Player::GetStaminaRatio() const
 	return stamina / maxStamina;
 }
 
+void Player::Reset(float groundY)
+{
+	SetGroundY(groundY);
+
+	float scaledWidth = currentAnimation->GetFrameWidth() * scale;
+	position.x = (static_cast<float>(GetScreenWidth()) - scaledWidth) / 2.0f;
+
+	stamina = maxStamina;
+	isSprinting = false;;
+	currentAnimation = &idleAnimation;
+}
+

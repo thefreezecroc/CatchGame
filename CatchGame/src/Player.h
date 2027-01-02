@@ -15,6 +15,7 @@ public:
 	void MoveRight(float deltaTime);
 	void Sprint(float deltaTime);
 	void SetGroundY(float groundY);
+	void Reset(float groundY);
 
 	Rectangle GetHitbox() const;
 	float GetStaminaRatio() const;
@@ -27,7 +28,6 @@ private:
 	float scale = 2.0f;
 	bool facingLeft = false;
 	bool isMoving = false;
-
 
 	float stamina = 1000.0f;
 	float maxStamina = 1000.0f;

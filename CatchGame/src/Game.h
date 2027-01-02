@@ -3,12 +3,14 @@
 #include "FallingItem.h"
 #include <vector>
 
-enum class GameState 
+enum class GameState
 {
 	Menu,
 	Playing,
 	Settings,
-	Controls
+	Controls,
+	Paused,
+	GameOver
 };
 
 class Game
@@ -27,6 +29,7 @@ private:
 	void UnloadSafe(Texture2D& texture); // This is just a helper function to unload images more easily
 	void DrawBackgroundLayer(const Texture2D& texture, float maxShift, float playerNormalizedX) const; // Same for this
 	void DrawGround() const;
+	void DrawGameplay();
 	float GetGroundY() const;  // This is calculated to dinamically scale the size of the ground
 	void DrawSpawnIndicators(float groundY) const;
 
@@ -39,6 +42,17 @@ private:
 	void DrawControls() const;
 	void DrawSettings() const;
 
+	// Pause & transitions
+	void PauseGameplay();
+	void ResumeGameplay();
+	void ReturnToMenu();
+	void DrawPauseMenu() const;
+	void ResetGame();
+	void DrawGameOver() const;
+
+	static constexpr float resumeOffsetY = -20.0f;
+	static constexpr float mainMenuOffsetY = 45.0f;
+
 	float masterVolume = 1.0f;     
 	bool isDraggingVolume = false;
 
@@ -48,6 +62,8 @@ private:
 	static constexpr float controlsOffsetY = 0.0f;
 	static constexpr float settingsOffsetY = 60.0f;
 	static constexpr float backOffsetY = 130.0f;
+	static constexpr float restartOffsetY = 30.0f;
+	static constexpr float gameOverMenuOffsetY = 95.0f;
 
 	Player player;
 

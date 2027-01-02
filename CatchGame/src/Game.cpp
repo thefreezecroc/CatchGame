@@ -165,115 +165,54 @@ void Game::UpdateDifficulty(float deltaTime)
 
 void Game::Draw()
 {	
-	if (state != GameState::Playing)
+	if (state == GameState::Playing)
 	{
-		DrawMenuBackground();
-
-		if (state == GameState::Menu)
-		{
-			float screenWidth = static_cast<float>(GetScreenWidth());
-			float screenHeight = static_cast<float>(GetScreenHeight());
-			float screenCenterY = screenHeight * 0.5f;
-
-			DrawRectangle(0, 0, static_cast<int>(screenWidth), static_cast<int>(screenHeight), Fade(BLACK, 0.35f));
-
-			DrawMenuButton("Play", screenCenterY + playOffsetY, menuFontSize, menuSpacing);
-			DrawMenuButton("Controls", screenCenterY + controlsOffsetY, menuFontSize, menuSpacing);
-			DrawMenuButton("Settings", screenCenterY + settingsOffsetY, menuFontSize, menuSpacing);
-		}
-		else if (state == GameState::Controls)
-		{
-			DrawControls();
-		}
-		else if (state == GameState::Settings)
-		{
-			DrawSettings();
-		}
+		DrawGameplay();
+		return;
+	}
+	if (state == GameState::Paused)
+	{
+		DrawGameplay();
+		DrawPauseMenu();
 		return;
 	}
 
-	float screenWidth = static_cast<float>(GetScreenWidth());
-
-	Rectangle playerBox = player.GetHitbox();
-	float playerCenterX = playerBox.x + (playerBox.width * 0.5f);
-	float playerNormalizedX = (screenWidth > 0.0f) ? ((playerCenterX / screenWidth * 2.0f - 1.0f)) : 0.0f; // To always put x between -1 and 1, this is just incase of a screen resize
-
-	if (playerNormalizedX < -1.0f)
+	DrawMenuBackground();
+	if (state == GameState::Menu)
 	{
-		playerNormalizedX = -1.0f;
+		float screenWidth = static_cast<float>(GetScreenWidth());
+		float screenHeight = static_cast<float>(GetScreenHeight());
+		float screenCenterY = screenHeight * 0.5f;
+
+		DrawRectangle(0, 0, static_cast<int>(screenWidth), static_cast<int>(screenHeight), Fade(BLACK, 0.35f));
+
+		DrawMenuButton("Play", screenCenterY + playOffsetY, menuFontSize, menuSpacing);
+		DrawMenuButton("Controls", screenCenterY + controlsOffsetY, menuFontSize, menuSpacing);
+		DrawMenuButton("Settings", screenCenterY + settingsOffsetY, menuFontSize, menuSpacing);
 	}
-	else if (playerNormalizedX > 1.0f)
+	else if (state == GameState::Controls)
 	{
-		playerNormalizedX = 1.0f;
+		DrawControls();
 	}
-
-	// Background
-	DrawBackgroundLayer(bgSky, 0.0f, playerNormalizedX); 
-	DrawBackgroundLayer(bgMountains, 10.0f, playerNormalizedX);
-	DrawBackgroundLayer(bgHills, 24.0f, playerNormalizedX);
-
-	// Spawn range bushes
-	// DrawSpawnIndicators(GetGroundY());
-	
-	// Ground
-	DrawGround();
-
-	// Falling items
-	for (const FallingItem& item : items) {
-		item.Draw(fruitsTexture);
-	}
-	
-	// Player
-	player.Draw();
-
-	// Score
-	const char* scoreText = TextFormat("Score: %i", score);
-	float scoreFontSize = 30.0f;
-	float scoreSpacing = 2.0f;
-	DrawTextEx(gameFont, scoreText, { 22.0f, 22.0f }, scoreFontSize, scoreSpacing, Fade(BLACK, 0.7f));
-	DrawTextEx(gameFont, scoreText, { 20.0f, 20.0f }, scoreFontSize, scoreSpacing, WHITE);
-
-	// Stamina text
-	const char* staminaLabel = "Stamina:";
-	float labelFontSize = 30.0f; 
-	float labelSpacing = 1.0f;
-	Vector2 labelSize = MeasureTextEx(gameFont, staminaLabel, labelFontSize, labelSpacing);
-
-	float barX = 20.0f + labelSize.x + 12.0f; 
-	float barY = 62.0f;
-	float barHeight = 20.0f;
-	float labelY = barY + (barHeight - labelSize.y) * 0.5f;
-
-	DrawTextEx(gameFont, staminaLabel, { 22.0f, labelY + 2.0f }, labelFontSize, labelSpacing, Fade(BLACK, 0.7f));
-	DrawTextEx(gameFont, staminaLabel, { 20.0f, labelY }, labelFontSize, labelSpacing, WHITE);
-
-	// Stamina bar 
-	float staminaRatio = player.GetStaminaRatio();
-	Rectangle barBackground{ barX, barY, 200.0f, barHeight };
-	Rectangle barFill{
-		barBackground.x,
-		barBackground.y,
-		barBackground.width * staminaRatio,
-		barBackground.height
-	};
-
-	Color fillColor = LIME;
-	if (staminaRatio < 0.25f)
+	else if (state == GameState::Settings)
 	{
-		fillColor = RED;
+		DrawSettings();
 	}
-	else if (staminaRatio < 0.5f)
+	if (state == GameState::GameOver)
 	{
-		fillColor = GOLD;
+		DrawGameplay();
+		DrawGameOver();
+		return;
 	}
-
-	DrawRectangleRec(barBackground, Fade(BLACK, 0.5f));
-	DrawRectangleRec(barFill, fillColor);
-	DrawRectangleLinesEx(barBackground, 2.0f, BLACK);
 }
 
 void Game::Update()
 {
+	if (state == GameState::Paused || state == GameState::GameOver)
+	{
+		return;
+	}
+
 	if (state != GameState::Playing)
 	{
 		if (titleMusic.ctxData != nullptr)
@@ -309,6 +248,16 @@ void Game::Update()
 		else if (it->IsOffScreen(groundY)) {
 			it = items.erase(it);
 			lives--;
+			if (lives <= 0)
+			{
+				lives = 0;
+				if (bgMusic.ctxData != nullptr)
+				{
+					StopMusicStream(bgMusic);
+				}
+				state = GameState::GameOver;
+				return;
+			}
 		}
 		else {
 			++it;
@@ -413,6 +362,78 @@ void Game::HandleInput()
 		return;
 	}
 
+	if (state == GameState::Paused)
+	{
+		if (IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_P)) 
+		{
+			ResumeGameplay();
+			return;
+		}
+		if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+		{
+			bool isResumeClicked = CheckCollisionPointRec(
+				mousePosition,
+				GetButtonRect("Resume", screenCenterY + resumeOffsetY, menuFontSize, menuSpacing)
+			);
+			bool isMainMenuClicked = CheckCollisionPointRec(
+				mousePosition,
+				GetButtonRect("Main Menu", screenCenterY + mainMenuOffsetY, menuFontSize, menuSpacing)
+			);
+
+			if (isResumeClicked)
+			{
+				ResumeGameplay();
+			}
+			else if (isMainMenuClicked)
+			{
+				ReturnToMenu();
+			}
+		}
+		return;
+	}
+
+	if (state == GameState::GameOver)
+	{
+		if (IsKeyPressed(KEY_ENTER))
+		{
+			StartGameplay();
+			return;
+		}
+		if (IsKeyPressed(KEY_ESCAPE))
+		{
+			ReturnToMenu();
+			return;
+		}
+
+		if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+		{
+			bool isRestartClicked = CheckCollisionPointRec(
+				mousePosition,
+				GetButtonRect("Restart", screenCenterY + restartOffsetY, menuFontSize, menuSpacing)
+			);
+			bool isMainMenuClicked = CheckCollisionPointRec(
+				mousePosition,
+				GetButtonRect("Main Menu", screenCenterY + gameOverMenuOffsetY, menuFontSize, menuSpacing)
+			);
+
+			if (isRestartClicked)
+			{
+				StartGameplay();
+			}
+			else if (isMainMenuClicked)
+			{
+				ReturnToMenu();
+			}
+		}
+		return;
+	}
+
+	if (IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_P))
+	{
+		PauseGameplay();
+		return;
+	}
+
 	if (IsKeyDown(KEY_A) || IsKeyDown(KEY_LEFT))
 	{	
 		player.MoveLeft(GetFrameTime());
@@ -477,12 +498,15 @@ void Game::SpawnItem()
 
 void Game::StartGameplay()
 {
+	ResetGame();
+
 	if (titleMusic.ctxData != nullptr)
 	{
 		StopMusicStream(titleMusic);
 	}
 	if (bgMusic.ctxData != nullptr)
 	{
+		StopMusicStream(bgMusic);
 		PlayMusicStream(bgMusic);
 	}
 	state = GameState::Playing;
@@ -658,4 +682,188 @@ void Game::DrawSpawnIndicators(float groundY) const
 
 	DrawBush(leftCenterX,false);
 	DrawBush(rightCenterX, true);
+}
+void Game::PauseGameplay()
+{
+	if (bgMusic.ctxData != nullptr)
+	{
+		PauseMusicStream(bgMusic);
+	}
+	state = GameState::Paused;
+}
+
+void Game::ResumeGameplay()
+{
+	if (bgMusic.ctxData != nullptr)
+	{
+		ResumeMusicStream(bgMusic);
+	}
+	state = GameState::Playing;
+}
+
+void Game::ReturnToMenu()
+{
+	if (bgMusic.ctxData != nullptr)
+	{
+		StopMusicStream(bgMusic);
+	}
+	if (titleMusic.ctxData != nullptr)
+	{
+		PlayMusicStream(titleMusic);
+	}
+	state = GameState::Menu;
+}
+
+void Game::DrawGameplay()
+{
+	float screenWidth = static_cast<float>(GetScreenWidth());
+
+	Rectangle playerBox = player.GetHitbox();
+	float playerCenterX = playerBox.x + (playerBox.width * 0.5f);
+	float playerNormalizedX = (screenWidth > 0.0f) ? ((playerCenterX / screenWidth * 2.0f - 1.0f)) : 0.0f; // To always put x between -1 and 1, this is just incase of a screen resize
+
+	if (playerNormalizedX < -1.0f)
+	{
+		playerNormalizedX = -1.0f;
+	}
+	else if (playerNormalizedX > 1.0f)
+	{
+		playerNormalizedX = 1.0f;
+	}
+
+	// Background
+	DrawBackgroundLayer(bgSky, 0.0f, playerNormalizedX);
+	DrawBackgroundLayer(bgMountains, 10.0f, playerNormalizedX);
+	DrawBackgroundLayer(bgHills, 24.0f, playerNormalizedX);
+
+	// Spawn range bushes
+	// DrawSpawnIndicators(GetGroundY());
+
+	// Ground
+	DrawGround();
+
+	// Falling items
+	for (const FallingItem& item : items) {
+		item.Draw(fruitsTexture);
+	}
+
+	// Player
+	player.Draw();
+
+	// Score
+	const char* scoreText = TextFormat("Score: %i", score);
+	float scoreFontSize = 30.0f;
+	float scoreSpacing = 2.0f;
+	DrawTextEx(gameFont, scoreText, { 22.0f, 22.0f }, scoreFontSize, scoreSpacing, Fade(BLACK, 0.7f));
+	DrawTextEx(gameFont, scoreText, { 20.0f, 20.0f }, scoreFontSize, scoreSpacing, WHITE);
+
+	// Stamina text
+	const char* staminaLabel = "Stamina:";
+	float labelFontSize = 30.0f;
+	float labelSpacing = 1.0f;
+	Vector2 labelSize = MeasureTextEx(gameFont, staminaLabel, labelFontSize, labelSpacing);
+
+	float barX = 20.0f + labelSize.x + 12.0f;
+	float barY = 62.0f;
+	float barHeight = 20.0f;
+	float labelY = barY + (barHeight - labelSize.y) * 0.5f;
+
+	DrawTextEx(gameFont, staminaLabel, { 22.0f, labelY + 2.0f }, labelFontSize, labelSpacing, Fade(BLACK, 0.7f));
+	DrawTextEx(gameFont, staminaLabel, { 20.0f, labelY }, labelFontSize, labelSpacing, WHITE);
+
+	// Stamina bar 
+	float staminaRatio = player.GetStaminaRatio();
+	Rectangle barBackground{ barX, barY, 200.0f, barHeight };
+	Rectangle barFill{
+		barBackground.x,
+		barBackground.y,
+		barBackground.width * staminaRatio,
+		barBackground.height
+	};
+
+	Color fillColor = LIME;
+	if (staminaRatio < 0.25f)
+	{
+		fillColor = RED;
+	}
+	else if (staminaRatio < 0.5f)
+	{
+		fillColor = GOLD;
+	}
+
+	DrawRectangleRec(barBackground, Fade(BLACK, 0.5f));
+	DrawRectangleRec(barFill, fillColor);
+	DrawRectangleLinesEx(barBackground, 2.0f, BLACK);
+
+	// Lives
+	const char* livesText = TextFormat("Lives: %i", lives);
+	float livesFontSize = 30.0f;
+	float livesSpacing = 2.0f;
+	Vector2 livesSize = MeasureTextEx(gameFont, livesText, livesFontSize, livesSpacing);
+	float livesX = screenWidth - livesSize.x - 20.0f;
+	float livesY = 20.0f;
+	DrawTextEx(gameFont, livesText, { livesX + 2.0f, livesY + 2.0f }, livesFontSize, livesSpacing, Fade(BLACK, 0.7f));
+	DrawTextEx(gameFont, livesText, { livesX, livesY }, livesFontSize, livesSpacing, (lives == 1) ? RED : WHITE);
+}
+
+void Game::DrawPauseMenu() const
+{
+	float screenWidth = static_cast<float>(GetScreenWidth());
+	float screenHeight = static_cast<float>(GetScreenHeight());
+	float screenCenterY = screenHeight * 0.5f;
+
+	DrawRectangle(0, 0, static_cast<int>(screenWidth), static_cast<int>(screenHeight), Fade(BLACK, 0.55f));
+
+	const char* headingText = "Paused";
+	Vector2 headingSize = MeasureTextEx(gameFont, headingText, 48.0f, 2.0f);
+	float headingX = (screenWidth - headingSize.x) * 0.5f;
+	float headingY = screenCenterY - 120.0f;
+	DrawTextEx(gameFont, headingText, { headingX + 2.0f, headingY + 2.0f }, 48.0f, 2.0f, Fade(BLACK, 0.8f));
+	DrawTextEx(gameFont, headingText, { headingX, headingY }, 48.0f, 2.0f, GOLD);
+
+	DrawMenuButton("Resume", screenCenterY + resumeOffsetY, menuFontSize, menuSpacing);
+	DrawMenuButton("Main Menu", screenCenterY + mainMenuOffsetY, menuFontSize, menuSpacing);
+}
+
+void Game::ResetGame()
+{
+	items.clear();
+
+	score = 0;
+	lives = 5;
+
+	gameTime = 0.0f;
+	difficulty = 0.0f;
+
+	spawnTimer = 0.0f;
+	spawnInterval = startSpawnInterval;
+	currentSpawnWidthRatio = startSpawnWidthRatio;
+
+	player.Reset(GetGroundY());
+}
+
+void Game::DrawGameOver() const
+{
+	float screenWidth = static_cast<float>(GetScreenWidth());
+	float screenHeight = static_cast<float>(GetScreenHeight());
+	float screenCenterY = screenHeight * 0.5f;
+
+	DrawRectangle(0, 0, static_cast<int>(screenWidth), static_cast<int>(screenHeight), Fade(BLACK, 0.6f));
+
+	const char* headingText = "Game Over";
+	Vector2 headingSize = MeasureTextEx(gameFont, headingText, 48.0f, 2.0f);
+	float headingX = (screenWidth - headingSize.x) * 0.5f;
+	float headingY = screenCenterY - 120.0f;
+	DrawTextEx(gameFont, headingText, { headingX + 2.0f, headingY + 2.0f }, 48.0f, 2.0f, Fade(BLACK, 0.8f));
+	DrawTextEx(gameFont, headingText, { headingX, headingY }, 48.0f, 2.0f, RED);
+
+	const char* finalScoreText = TextFormat("Final Score: %i", score);
+	Vector2 finalScoreSize = MeasureTextEx(gameFont, finalScoreText, 32.0f, 2.0f);
+	float finalScoreX = (screenWidth - finalScoreSize.x) * 0.5f;
+	float finalScoreY = screenCenterY - 45.0f;
+	DrawTextEx(gameFont, finalScoreText, { finalScoreX + 2.0f, finalScoreY + 2.0f }, 32.0f, 2.0f, Fade(BLACK, 0.8f));
+	DrawTextEx(gameFont, finalScoreText, { finalScoreX, finalScoreY }, 32.0f, 2.0f, WHITE);
+
+	DrawMenuButton("Restart", screenCenterY + restartOffsetY, menuFontSize, menuSpacing);
+	DrawMenuButton("Main Menu", screenCenterY + gameOverMenuOffsetY, menuFontSize, menuSpacing);
 }
