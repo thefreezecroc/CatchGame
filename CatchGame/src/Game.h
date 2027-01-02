@@ -28,6 +28,7 @@ private:
 	void DrawBackgroundLayer(const Texture2D& texture, float maxShift, float playerNormalizedX) const; // Same for this
 	void DrawGround() const;
 	float GetGroundY() const;  // This is calculated to dinamically scale the size of the ground
+	void DrawSpawnIndicators(float groundY) const;
 
 	// Menu & audio settings
 	void StartGameplay();
@@ -73,7 +74,7 @@ private:
 	float spawnInterval = 1.2f;
 	
 	float gameTime = 0.0f;
-	float difficultyRampDuration = 120.0f; // Seconds until difficulty is increased
+	float difficultyRampDuration = 500.0f; // Seconds until difficulty is increased
 	float difficulty = 0.0f; // 0.0f = easiest, 1.0f = hardest
 
 	float startSpawnInterval = 1.2f; 
@@ -82,6 +83,8 @@ private:
 	float startSpawnWidthRatio = 0.30f; 
 	float maxSpawnWidthRatio = 1.0f;
 	float currentSpawnWidthRatio = 0.30f;
+
+	float decorScale = 3.0f;
 
 	int lives = 5;
 

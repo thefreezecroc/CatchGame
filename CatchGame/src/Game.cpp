@@ -1,5 +1,6 @@
 #include "raylib.h"
 #include "Game.h"
+#include <cmath>
 
 Game::Game()
 {	
@@ -210,10 +211,13 @@ void Game::Draw()
 	DrawBackgroundLayer(bgSky, 0.0f, playerNormalizedX); 
 	DrawBackgroundLayer(bgMountains, 10.0f, playerNormalizedX);
 	DrawBackgroundLayer(bgHills, 24.0f, playerNormalizedX);
+
+	// Spawn range bushes
+	// DrawSpawnIndicators(GetGroundY());
 	
 	// Ground
 	DrawGround();
-	
+
 	// Falling items
 	for (const FallingItem& item : items) {
 		item.Draw(fruitsTexture);
@@ -596,4 +600,62 @@ void Game::DrawSettings() const
 	DrawCircleV({ knobX, knobY }, 12.0f, isDraggingVolume ? YELLOW : WHITE);
 
 	DrawMenuButton("Back", screenCenterY + backOffsetY, menuFontSize, menuSpacing);
+}
+
+void Game::DrawSpawnIndicators(float groundY) const
+{
+	if (decors.id == 0)
+	{
+		return;
+	}
+
+	float screenWidth = static_cast<float>(GetScreenWidth());
+	float spawnAreaWidth = screenWidth * currentSpawnWidthRatio;
+
+	float minX = (screenWidth - spawnAreaWidth) / 2.0f;
+	float maxX = minX + spawnAreaWidth;
+
+	Rectangle bushSource{
+		115.0f,
+		97.0f,
+		47.0f,
+		15.0f
+		// w = 113, h = 112
+		// w = 150, h = 97
+	};
+
+	float baseDrawWidth = bushSource.width * decorScale;
+	float baseDrawHeight = bushSource.height * decorScale;
+
+	float leftCenterX = minX - (baseDrawWidth * 0.5f);
+	float rightCenterX = maxX + (baseDrawWidth * 0.5f);
+
+	float anchorY = groundY + 4.0f; // This is just to tuck the bottom row of pixels slightly into the grass
+
+	auto DrawBush = [&](float centerX, bool flipHorizontal)
+	{
+
+			float drawWidth = baseDrawWidth;
+			float drawHeight = baseDrawHeight;
+
+			Rectangle sourceRect = bushSource;
+			if (flipHorizontal)
+			{
+				sourceRect.width = -sourceRect.width;
+			}
+			
+			Rectangle destRect
+			{
+				centerX,
+				anchorY,
+				drawWidth,
+				drawHeight
+			};
+			Vector2 origin{ drawWidth * 0.5f, drawHeight };
+
+			DrawTexturePro(decors, sourceRect, destRect, origin, 0.0f, WHITE);
+	};
+
+	DrawBush(leftCenterX,false);
+	DrawBush(rightCenterX, true);
 }
