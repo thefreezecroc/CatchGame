@@ -1,13 +1,13 @@
 #include "FallingItem.h"
 
 
-FallingItem::FallingItem(Rectangle sourceRect, Vector2 startPosition, float fallSpeed, float itemScale, int points, bool golden, float rotSpeed)
+FallingItem::FallingItem(Rectangle sourceRect, Vector2 startPosition, float fallSpeed, float itemScale, int points, ItemType itemType, float rotSpeed)
 	: sourceRectangle(sourceRect)
 	, position(startPosition)
 	, speed(fallSpeed)
 	, scale(itemScale)
 	, scoreValue(points)
-	, isGolden(golden)
+	, type(itemType)
 	, rotationSpeed(rotSpeed)
 {
 
@@ -42,9 +42,17 @@ void FallingItem::Draw(const Texture2D& spriteSheet) const
 		drawHeight
 	};
 
-	if (isGolden)
+	if (type == ItemType::Golden)
 	{
 		DrawCircleV({ destRectangle.x, destRectangle.y }, drawWidth * 0.6f, Fade(GOLD, 0.35f));
+	}
+	else if (type == ItemType::Hazard)
+	{
+		DrawCircleV({ destRectangle.x, destRectangle.y }, drawWidth * 0.6f, Fade(RED, 0.35f));
+	}
+	else if (type == ItemType::SpeedBoost)
+	{
+		DrawCircleV({ destRectangle.x, destRectangle.y }, drawWidth * 0.6f, Fade(SKYBLUE, 0.35f));
 	}
 
 	DrawTexturePro(spriteSheet, sourceRectangle, destRectangle, origin, rotation, WHITE);
@@ -65,10 +73,12 @@ int FallingItem::GetScoreValue() const
 	return scoreValue;
 }
 
-bool FallingItem::IsGolden() const
+ItemType FallingItem::GetType() const
 {
-	return isGolden;
+	return type;
 }
+
+
 
 bool FallingItem::IsOffScreen(float groundY) const
 {

@@ -33,6 +33,7 @@ private:
 	float GetGroundY() const;  // This is calculated to dinamically scale the size of the ground
 	void DrawSpawnIndicators(float groundY) const;
 	float CalculateNextSpawnDelay();
+	void LoseLife();
 
 	// Menu & audio settings
 	void StartGameplay();
@@ -91,7 +92,7 @@ private:
 	float spawnInterval = 1.2f;
 	
 	float gameTime = 0.0f;
-	float difficultyRampDuration = 80.0f; // Seconds until difficulty is increased
+	float difficultyRampDuration = 120.0f; // Seconds until difficulty is increased
 	float difficulty = 0.0f; // 0.0f = easiest, 1.0f = hardest
 
 	float startSpawnInterval = 1.2f; 
@@ -111,6 +112,9 @@ private:
 	static constexpr float startFallSpeed = 190.0f;
 	static constexpr float maxFallSpeed = 320.0f;
 	static constexpr float goldenSpeedMultiplier = 1.4f;
+	static constexpr float hazardSpeedMultiplier = 0.7f;
+	static constexpr float bananaBoostDuration = 4.5f;
+	static constexpr float bananaBoostMultiplier = 1.25f;
 
 	float currentFallSpeed = startFallSpeed;
 

@@ -23,6 +23,16 @@ Player::~Player()
 
 void Player::Update(float deltaTime) {
 
+	if (boostTimer > 0.0f)
+	{
+		boostTimer -= deltaTime;
+		if (boostTimer <= 0.0f)
+		{
+			boostTimer = 0.0f;
+			boostMultiplier = 1.0f;
+		}
+	}
+
 	if (currentAnimation != nullptr)
 	{
 		if (isMoving && isSprinting && stamina > 0.0f)
@@ -58,6 +68,16 @@ void Player::Update(float deltaTime) {
 
 void Player::Draw() const {
 	if (currentAnimation != nullptr) {
+		if (boostTimer > 0.0f)
+		{
+			float drawWidth = currentAnimation->GetFrameWidth() * scale;
+			float drawHeight = currentAnimation->GetFrameHeight() * scale;
+			Vector2 center{
+				position.x + (drawWidth * 0.5f),
+				position.y + (drawHeight * 0.5f)
+			};
+			DrawCircleV(center, drawWidth * 0.55f, Fade(SKYBLUE, 0.35f));
+		}
 		currentAnimation->Draw(position, scale, facingLeft);
 	}
 }
@@ -67,7 +87,7 @@ void Player::MoveLeft(float deltaTime)
 	facingLeft = true;
 	isMoving = true;
 
-	position.x -= speed * speedMultiplier * deltaTime;
+	position.x -= speed * speedMultiplier * boostMultiplier * deltaTime;
 	if (position.x < 0.0f)
 	{
 		position.x = 0.0f;
@@ -82,7 +102,7 @@ void Player::MoveRight(float deltaTime)
 	float scaledWidth = currentAnimation->GetFrameWidth() * scale;
 	float maxRight = static_cast<float>(GetScreenWidth()) - scaledWidth;
 
-	position.x += speed * speedMultiplier * deltaTime;
+	position.x += speed * speedMultiplier * boostMultiplier * deltaTime;
 	if (position.x > maxRight)
 	{
 		position.x = maxRight;
@@ -102,7 +122,7 @@ void Player::Sprint(float deltaTime)
 	if (stamina > 0.0f) {
 		if (facingLeft)
 		{
-			position.x -= sprintSpeed * speedMultiplier * deltaTime;
+			position.x -= sprintSpeed * speedMultiplier * boostMultiplier * deltaTime;
 			if (position.x < 0.0f)
 			{
 				position.x = 0.0f;
@@ -113,16 +133,19 @@ void Player::Sprint(float deltaTime)
 			float scaledWidth = currentAnimation->GetFrameWidth() * scale;
 			float maxRight = static_cast<float>(GetScreenWidth()) - scaledWidth;
 
-			position.x += sprintSpeed * speedMultiplier * deltaTime;
+			position.x += sprintSpeed * speedMultiplier * boostMultiplier * deltaTime;
 			if (position.x > maxRight)
 			{
 				position.x = maxRight;
 			}
 		}
-		stamina -= staminaDrainRate * deltaTime;
-		if (stamina <= 0.0f)
+		if (boostTimer <= 0.0f)
 		{
-			stamina = 0.0f;
+			stamina -= staminaDrainRate * deltaTime;
+			if (stamina <= 0.0f)
+			{
+				stamina = 0.0f;
+			}
 		}
 	}
 }
@@ -194,6 +217,15 @@ void Player::Reset(float groundY)
 
 	stamina = maxStamina;
 	isSprinting = false;;
+	boostTimer = 0.0f;
+	boostMultiplier = 1.0f;
 	currentAnimation = &idleAnimation;
+}
+
+void Player::ActivateSpeedBoost(float duration, float multiplier)
+{
+	boostTimer = duration;
+	boostMultiplier = multiplier;
+	stamina = maxStamina; // Instant refill so the bar stays topped up
 }
 

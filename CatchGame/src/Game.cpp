@@ -1,6 +1,6 @@
 #include "raylib.h"
 #include "Game.h"
-#include <cmath>
+#include <iostream>
 
 Game::Game()
 {	
@@ -250,21 +250,37 @@ void Game::Update()
 		it->Update(deltaTime);
 		if (CheckCollisionRecs(it->GetHitBox(), playerHitbox))
 		{
+			ItemType type = it->GetType();
 			score += it->GetScoreValue();
 			it = items.erase(it);
+
+			if (type == ItemType::Hazard)
+			{
+				LoseLife();
+				
+				if (state == GameState::GameOver)
+				{
+					return;
+				}
+			}
+			else if (type == ItemType::SpeedBoost)
+			{
+				std::cout << "lodrksghgjfsdl";
+				player.ActivateSpeedBoost(bananaBoostDuration, bananaBoostMultiplier);
+			}
+
 		}
 		else if (it->IsOffScreen(groundY)) {
+			ItemType type = it->GetType();
 			it = items.erase(it);
-			lives--;
-			if (lives <= 0)
+			
+			if (type != ItemType::Hazard)
 			{
-				lives = 0;
-				if (bgMusic.ctxData != nullptr)
+				LoseLife();
+				if (state == GameState::GameOver)
 				{
-					StopMusicStream(bgMusic);
+					return;
 				}
-				state = GameState::GameOver;
-				return;
 			}
 		}
 		else {
@@ -479,14 +495,22 @@ void Game::SpawnItem()
 	float cellWidth = static_cast<float>(fruitsTexture.width) / static_cast<float>(sheetColumns);
 	float cellHeight = static_cast<float>(fruitsTexture.height) / static_cast<float>(sheetRows);
 
+	ItemType type = ItemType::Normal;
 	int row = GetRandomValue(0, sheetRows - 1);
 	int column = GetRandomValue(0, sheetColumns - 1);
 
-	bool isGolden = false;
+	if (column == 23)
+	{
+		type = ItemType::Hazard;
+	}
 
 	if (column == 2)
 	{
-		isGolden = true;
+		type = ItemType::Golden;
+	}
+	else if (column == 7 || column == 11) 
+	{
+		type = ItemType::SpeedBoost;
 	}
 
 	Rectangle sourceRect{
@@ -508,16 +532,32 @@ void Game::SpawnItem()
 	float spawnX = static_cast<float>(GetRandomValue(static_cast<int>(minX), static_cast<int>(maxX)));
 	Vector2 startPostion{ spawnX, -drawHeight };
 
-	float typeMultiplier = isGolden ? goldenSpeedMultiplier : 1.0f;
+	float typeMultiplier = 1.0f;
+	if (type == ItemType::Golden)
+	{
+		typeMultiplier = goldenSpeedMultiplier;
+	}
+	else if (type == ItemType::Hazard) {
+		typeMultiplier = hazardSpeedMultiplier;
+	}
+	
 	float speedJitter = static_cast<float>(GetRandomValue(92, 108)) / 100.0f;
 	float fallSpeed = currentFallSpeed * typeMultiplier * speedJitter;
 
-	int points = isGolden ? 100 : 50;
+	int points = 50;
+	if (type == ItemType::Golden)
+	{
+		points = 100;
+	}
+	else if (type == ItemType::Hazard)
+	{
+		points = -100;
+	}
 
 	int direction = (GetRandomValue(0, 1) == 0) ? -1 : 1;
 	float rotationSpeed = direction * static_cast<float>(GetRandomValue(60, 180)) * typeMultiplier;
 	
-	items.emplace_back(sourceRect, startPostion, fallSpeed, itemScale, points, isGolden, rotationSpeed);
+	items.emplace_back(sourceRect, startPostion, fallSpeed, itemScale, points, type, rotationSpeed);
 }
 
 float Game::CalculateNextSpawnDelay()
@@ -537,6 +577,20 @@ float Game::CalculateNextSpawnDelay()
 		delay = minBurstDelay;
 	}
 	return delay;
+}
+
+void Game::LoseLife()
+{
+	lives--;
+	if (lives <= 0)
+	{
+		lives = 0;
+		if (bgMusic.ctxData != nullptr)
+		{
+			StopMusicStream(bgMusic);
+		}
+		state = GameState::GameOver;
+	}
 }
 
 void Game::StartGameplay()
@@ -826,6 +880,10 @@ void Game::DrawGameplay()
 	};
 
 	Color fillColor = LIME;
+	if (player.IsBoosted())
+	{
+		fillColor = SKYBLUE;
+	}
 	if (staminaRatio < 0.25f)
 	{
 		fillColor = RED;

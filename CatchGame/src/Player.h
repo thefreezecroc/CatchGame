@@ -23,6 +23,9 @@ public:
 	void SetSpeedMultiplier(float multiplier);
 	float GetSpeedMultiplier() const { return speedMultiplier; }
 
+	void ActivateSpeedBoost(float duration, float multiplier);
+	bool IsBoosted() const { return boostTimer > 0.0f; }
+
 private:
 	void SetAnimation(Animation& newAnimation);
 
@@ -32,15 +35,18 @@ private:
 	bool facingLeft = false;
 	bool isMoving = false;
 
-	float stamina = 1000.0f;
-	float maxStamina = 1000.0f;
-	float staminaDrainRate = 1000.0f;
-	float staminaRegenRate = 300.0f;
+	float stamina = 1500.0f;
+	float maxStamina = 1500.0f;
+	float staminaDrainRate = 900.0f;
+	float staminaRegenRate = 400.0f;
 
 	bool isSprinting = false;
 	float sprintSpeed = 400.0f;
 
 	float speedMultiplier = 1.0f;
+
+	float boostTimer = 0.0f;
+	float boostMultiplier = 1.0f;
 
 	Animation idleAnimation;
 	Animation walkingAnimation;
